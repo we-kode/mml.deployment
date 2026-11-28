@@ -19,6 +19,13 @@ services:
       - ${DB_CONFIG_VOL}:/configs:ro,z
       - /etc/localtime:/etc/localtime:ro
       - ./initdb.d:/docker-entrypoint-initdb.d:z
+    # Identity and Media wait until the database accepts connections.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - wekode.mml
     logging:
@@ -57,6 +64,13 @@ services:
       - ${ENABLED_PLUGINS_FILE}:/etc/rabbitmq/enabled_plugins:ro,Z
       - ${CONFIG_FILE}:/etc/rabbitmq/rabbitmq.conf:ro,Z
       - /etc/localtime:/etc/localtime:ro
+    # Identity and Media wait until the message bus accepts connections.
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     logging:
       driver: "json-file"
       options:
@@ -72,9 +86,12 @@ services:
     restart: always
     user: ${UID:-1001}:${GID:-1001}
     depends_on:
-      - "wekode.mml.db"
-      - "wekode.mml.cache"
-      - "wekode.mml.mbus"
+      wekode.mml.db:
+        condition: service_healthy
+      wekode.mml.cache:
+        condition: service_started
+      wekode.mml.mbus:
+        condition: service_healthy
     environment:
       INSTANCE: ${INSTANCE}
       ENCRYPT_SECRET: ${ENCRYPT_SECRET:-}
@@ -104,10 +121,14 @@ services:
     restart: always
     user: ${UID:-1001}:${GID:-1001}
     depends_on:
-      - "wekode.mml.db"
-      - "wekode.mml.cache"
-      - "wekode.mml.mbus"
-      - "wekode.mml.identity"
+      wekode.mml.db:
+        condition: service_healthy
+      wekode.mml.cache:
+        condition: service_started
+      wekode.mml.mbus:
+        condition: service_healthy
+      wekode.mml.identity:
+        condition: service_started
     environment:
       INSTANCE: ${INSTANCE}
       FEDERATION_KEY_SECRET: ${FEDERATION_KEY_SECRET:-}
