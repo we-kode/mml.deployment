@@ -63,6 +63,8 @@ services:
     volumes:
       - ${ENABLED_PLUGINS_FILE}:/etc/rabbitmq/enabled_plugins:ro,Z
       - ${CONFIG_FILE}:/etc/rabbitmq/rabbitmq.conf:ro,Z
+      # Keeps users, queues, and undelivered messages when the container is recreated or removed.
+      - wekode.mml.mbus.data:/var/lib/rabbitmq:Z
       - /etc/localtime:/etc/localtime:ro
     # Identity and Media wait until the message bus accepts connections.
     healthcheck:
@@ -204,6 +206,10 @@ services:
           max-file: "${LOG_MAX_FILE:-2}"
     networks:
       - wekode.mml
+
+volumes:
+  wekode.mml.mbus.data:
+    name: wekode.mml.mbus.data
 
 networks:
   wekode.mml:
