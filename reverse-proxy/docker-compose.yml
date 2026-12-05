@@ -42,6 +42,8 @@ services:
         IDENTITY_API_PORT: ${IDENTITY_API_PORT}
         MEDIA_API_ADDRESS: ${MEDIA_API_ADDRESS}
         MEDIA_API_PORT: ${MEDIA_API_PORT}
+        MEDIAMTX_ADDRESS: ${MEDIAMTX_ADDRESS:-wekode.mml.mediamtx}
+        LIVESTREAM_TCP_PORT: ${LIVESTREAM_TCP_PORT:-}
 
       logging:
             driver: "json-file"
@@ -51,8 +53,13 @@ services:
                 max-file: ${LOG_MAX_FILE}
       networks:
             - wekode.mml
+            - wekode.mml.livestream
 
 networks:
   wekode.mml:
     external: true
     name: wekode.mml
+  # created by the docker-compose.yml of mml.media
+  wekode.mml.livestream:
+    external: true
+    name: wekode.mml.livestream

@@ -1,0 +1,54 @@
+# MediaMTX of My Media Lib.
+# Media creates the paths of the livestreams through the api and authenticates every request: nothing can be read, sent or
+# configured without Media. Settings, which differ per installation, are set by environment variables in docker-compose.yml.
+
+logLevel: warn
+logDestinations: [stdout]
+
+# Every read, publish and api request is authenticated by Media on its internal hook port.
+authMethod: http
+authHTTPAddress: http://wekode.mml.media:5053/internal/mediamtx/auth
+authHTTPExclude: []
+
+# Control api, only reachable in the internal docker network.
+api: yes
+apiAddress: :9997
+
+# Not used servers are switched off.
+metrics: no
+pprof: no
+playback: no
+rtmp: no
+srt: no
+moq: no
+
+# RTSP is only used inside the docker network by the publishers of Media.
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+rtspEncryption: "no"
+
+# Low latency HLS, the automatic fallback of the apps. Served by the reverse proxy below /livestream/hls/.
+hls: yes
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+hlsTrustedProxies: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+
+# WebRTC (WHEP and WHIP), served by the reverse proxy below /livestream/webrtc/. Media travels on the ICE ports.
+webrtc: yes
+webrtcAddress: :8889
+webrtcTrustedProxies: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: ""
+# Only the addresses in MTX_WEBRTCADDITIONALHOSTS are announced, never internal docker addresses.
+webrtcIPsFromInterfaces: no
+webrtcAdditionalHosts: []
+
+pathDefaults:
+  record: no
+
+# Paths are created by Media.
+paths: {}

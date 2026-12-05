@@ -144,11 +144,53 @@ services:
       - ${MEDIA_SECRETS_PATH:-./media/secrets}:/secrets
       # optional secret file, /dev/null if not configured
       - ${FEDERATION_KEY_SECRET_FILE:-/dev/null}:/run/secrets/federation_key_secret:ro
-      # required secret file of the livestream credentials, the service does not start with /dev/null
+      # optional secret file of the livestream credentials, /dev/null if not configured
       - ${LIVESTREAM_KEY_SECRET_FILE:-/dev/null}:/run/secrets/livestream_key_secret:ro
+      # without secret file the service creates the secret here on the first start, separated from MEDIA_SECRETS_PATH
+      - ${LIVESTREAM_KEY_PATH:-./media/livestream-key}:/livestream-key
       - /etc/localtime:/etc/localtime:ro
     networks:
       - wekode.mml
+      - wekode.mml.livestream
+    logging:
+      driver: "json-file"
+      options:
+        mode: "non-blocking"
+        max-size: "${LOG_MAX_SIZE:-20m}"
+        max-file: "${LOG_MAX_FILE:-2}"
+  # media server of the livestreams. Media configures its paths and authenticates every request.
+  wekode.mml.mediamtx:
+    image: bluenviron/mediamtx:1.22.1@sha256:6f34ff2cb70de9822abf090b51e9a99cebf90f763b764e2364931df9cc27219a
+    container_name: wekode.mml.mediamtx
+    # only started, when livestreams are offered: COMPOSE_PROFILES=livestreams
+    profiles:
+      - livestreams
+    restart: always
+    user: ${UID:-1001}:${GID:-1001}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # allows the ICE TCP listener on port 443, when the reverse proxy shares its TLS port with it (LIVESTREAM_TCP_PORT)
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 443
+    mem_limit: ${MEDIAMTX_MEMORY:-1g}
+    depends_on:
+      - "wekode.mml.media"
+    environment:
+      # addresses announced to the apps: the LAN address of the host and, for listening from outside, the public address or domain
+      MTX_WEBRTCADDITIONALHOSTS: ${LIVESTREAM_HOSTS:-}
+      # the ports are announced to the apps and must therefore be the same inside and outside of the container
+      MTX_WEBRTCLOCALUDPADDRESS: :${LIVESTREAM_UDP_PORT:-8189}
+      MTX_WEBRTCLOCALTCPADDRESS: ${LIVESTREAM_TCP_PORT:+:}${LIVESTREAM_TCP_PORT:-}
+    ports:
+      - "${LIVESTREAM_UDP_PORT:-8189}:${LIVESTREAM_UDP_PORT:-8189}/udp"
+    volumes:
+      - ${MEDIAMTX_CONFIG:-./mediamtx/mediamtx.yml}:/mediamtx.yml:ro,Z
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - wekode.mml.livestream
     logging:
       driver: "json-file"
       options:
@@ -201,6 +243,8 @@ services:
       IDENTITY_API_PORT: ${IDENTITY_API_PORT:-5051}
       MEDIA_API_ADDRESS: ${MEDIA_API_ADDRESS:-https://wekode.mml.media}
       MEDIA_API_PORT: ${MEDIA_API_PORT:-5052}
+      MEDIAMTX_ADDRESS: ${MEDIAMTX_ADDRESS:-wekode.mml.mediamtx}
+      LIVESTREAM_TCP_PORT: ${LIVESTREAM_TCP_PORT:-}
     logging:
       driver: "json-file"
       options:
@@ -209,6 +253,7 @@ services:
           max-file: "${LOG_MAX_FILE:-2}"
     networks:
       - wekode.mml
+      - wekode.mml.livestream
 
 volumes:
   wekode.mml.mbus.data:
@@ -218,3 +263,7 @@ networks:
   wekode.mml:
     external: true
     name: wekode.mml
+  # only the media server of the livestreams, Media and the reverse proxy: the media server can not reach the database,
+  # the cache, the message bus or identity, even if a source redirects it
+  wekode.mml.livestream:
+    name: wekode.mml.livestream

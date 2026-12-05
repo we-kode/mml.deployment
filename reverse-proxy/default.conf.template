@@ -6,9 +6,11 @@ map $http_upgrade $mml_connection_upgrade {
     ''      close;
 }
 
-# the tokens of share links are part of the path and must not be logged
+# the tokens of share links are part of the path and must not be logged,
+# low latency HLS requests every part of a livestream and is not logged either
 map $uri $mml_access_log {
     ~*^/media/s/  0;
+    ~^/livestream/hls/  0;
     default 1;
 }
 
@@ -23,7 +25,7 @@ server {
     client_max_body_size ${FILE_UPLOAD_LIMIT};
 
     # allowed request methods
-    if ($request_method !~ ^(GET|OPTIONS|POST|DELETE)$ ) {
+    if ($request_method !~ ^(GET|OPTIONS|POST|DELETE|PATCH)$ ) {
         return 444;
     }
 
@@ -69,6 +71,31 @@ server {
     location ~* ^/(\.well-known|api/v[^/]+/identity|hub/client)(/|$) {
         set $upstream ${IDENTITY_API_ADDRESS}:${IDENTITY_API_PORT};
         proxy_pass $upstream;
+    }
+
+    ## Livestreams: WebRTC of the media server, WHEP for listening and WHIP for sending, and their sessions. The media itself travels on the ICE ports.
+    location ~ "^/livestream/webrtc/live/[0-9a-f-]{36}/(whep|whip)(/[0-9a-f-]{36})?$" {
+        set $upstream http://${MEDIAMTX_ADDRESS}:8889;
+        rewrite ^/livestream/webrtc/(.*)$ /$1 break;
+        proxy_pass $upstream;
+        proxy_redirect / /livestream/webrtc/;
+        proxy_buffering off;
+    }
+
+    ## Livestreams: low latency HLS of the media server, the automatic fallback of the apps
+    location ~ "^/livestream/hls/live/[0-9a-f-]{36}/" {
+        set $upstream http://${MEDIAMTX_ADDRESS}:8888;
+        rewrite ^/livestream/hls/(.*)$ /$1 break;
+        proxy_pass $upstream;
+        proxy_redirect / /livestream/hls/;
+        proxy_cookie_path / /livestream/hls/;
+        proxy_cookie_flags ~ secure httponly samesite=strict;
+        proxy_buffering off;
+    }
+
+    ## Livestreams: nothing else of the media server, e.g. its web pages, is reachable
+    location /livestream/ {
+        return 404;
     }
 
     ## Static information pages: privacy.html and legal.html from CONF_TEMPLATE/staticfiles, 404 when missing

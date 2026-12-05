@@ -4,11 +4,16 @@
 # PROXY_TLS=false listens on http behind an external proxy, which terminates TLS. The client ip is taken from
 # X-Forwarded-For of the proxies in TRUSTED_PROXY (space separated ips or CIDRs, default private networks).
 # PROXY_TLS=both does both at the same time: TLS on INTERN_SSL_PORT and http for an external proxy on INTERN_HTTP_PORT.
+# LIVESTREAM_TCP_PORT shares INTERN_SSL_PORT with the ICE TCP listener of the media server (PROXY_TLS=true only): TLS connections
+# reach the https server, all others the media server. The client address reaches the https server with the PROXY protocol.
 set -eu
 
 target=/etc/nginx/conf.d/mml-listen.inc
+stream_target=/etc/nginx/mml-stream.conf
 port="${INTERN_SSL_PORT:-5050}"
 http_port="${INTERN_HTTP_PORT:-5080}"
+tls_port=5443
+media_port=5444
 
 fail() {
   echo "$0: $1" >&2
@@ -19,8 +24,16 @@ sed -i 's#^error_log .*#error_log /var/log/nginx/mml/error.log error;#' /etc/ngi
 
 tls() {
   [ -n "${CERT_NAME:-}" ] || fail "CERT_NAME is required when PROXY_TLS=${PROXY_TLS:-true}."
+  if [ -n "${LIVESTREAM_TCP_PORT:-}" ]; then
+    cat <<EOF
+listen 127.0.0.1:${tls_port} ssl default_server proxy_protocol;
+set_real_ip_from 127.0.0.1;
+real_ip_header proxy_protocol;
+EOF
+  else
+    echo "listen ${port} ssl default_server;"
+  fi
   cat <<EOF
-listen ${port} ssl default_server;
 ssl_certificate /etc/nginx/certs/${CERT_NAME}.crt;
 ssl_certificate_key /etc/nginx/certs/${CERT_NAME}.key;
 ssl_protocols TLSv1.3;
@@ -43,6 +56,44 @@ real_ip() {
   echo "real_ip_header X-Forwarded-For;"
   echo "real_ip_recursive on;"
 }
+
+stream_mux() {
+  if [ -z "${LIVESTREAM_TCP_PORT:-}" ]; then
+    : > "$stream_target"
+    return
+  fi
+  [ "${PROXY_TLS:-true}" = true ] || fail "LIVESTREAM_TCP_PORT requires PROXY_TLS=true."
+  case "$LIVESTREAM_TCP_PORT" in
+    *[!0-9]*) fail "LIVESTREAM_TCP_PORT must be a port number." ;;
+  esac
+  cat > "$stream_target" <<EOF
+resolver 127.0.0.11 valid=30s;
+limit_conn_zone \$binary_remote_addr zone=mml_stream:1m;
+map \$ssl_preread_protocol \$mml_stream_upstream {
+    ""      127.0.0.1:${media_port};
+    default 127.0.0.1:${tls_port};
+}
+server {
+    listen ${port};
+    ssl_preread on;
+    preread_timeout 5s;
+    limit_conn mml_stream 20;
+    proxy_connect_timeout 5s;
+    proxy_protocol on;
+    proxy_pass \$mml_stream_upstream;
+}
+server {
+    listen 127.0.0.1:${media_port} proxy_protocol;
+    set \$mml_media_server ${MEDIAMTX_ADDRESS:-wekode.mml.mediamtx}:${LIVESTREAM_TCP_PORT};
+    proxy_connect_timeout 5s;
+    proxy_timeout 60s;
+    proxy_pass \$mml_media_server;
+}
+EOF
+}
+
+grep -q "$stream_target" /etc/nginx/nginx.conf || printf '\nstream {\n    include %s;\n}\n' "$stream_target" >> /etc/nginx/nginx.conf
+stream_mux
 
 case "${PROXY_TLS:-true}" in
   true)
