@@ -25,7 +25,7 @@ server {
     client_max_body_size ${FILE_UPLOAD_LIMIT};
 
     # allowed request methods
-    if ($request_method !~ ^(GET|OPTIONS|POST|DELETE|PATCH)$ ) {
+    if ($request_method !~ ^(GET|OPTIONS|POST|DELETE|PATCH|PUT)$ ) {
         return 444;
     }
 
@@ -91,6 +91,17 @@ server {
         proxy_cookie_path / /livestream/hls/;
         proxy_cookie_flags ~ secure httponly samesite=strict;
         proxy_buffering off;
+    }
+
+    ## Livestreams: broadcast software like BUTT sends like to an Icecast server, Media receives the endless upload
+    location ~ "^/livestream/ingest/[0-9a-f-]{36}$" {
+        set $upstream ${MEDIA_API_ADDRESS}:${MEDIA_API_PORT};
+        proxy_pass $upstream;
+        client_max_body_size 0;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 1d;
+        proxy_send_timeout 1d;
     }
 
     ## Livestreams: nothing else of the media server, e.g. its web pages, is reachable

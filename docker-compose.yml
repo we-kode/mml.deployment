@@ -184,8 +184,15 @@ services:
       # the ports are announced to the apps and must therefore be the same inside and outside of the container
       MTX_WEBRTCLOCALUDPADDRESS: :${LIVESTREAM_UDP_PORT:-8189}
       MTX_WEBRTCLOCALTCPADDRESS: ${LIVESTREAM_TCP_PORT:+:}${LIVESTREAM_TCP_PORT:-}
+      # encoders sending with RTMP or SRT, each switched on separately
+      MTX_RTMP: ${LIVESTREAM_RTMP:-no}
+      MTX_RTMPADDRESS: :${LIVESTREAM_RTMP_PORT:-1935}
+      MTX_SRT: ${LIVESTREAM_SRT:-no}
+      MTX_SRTADDRESS: :${LIVESTREAM_SRT_PORT:-8890}
     ports:
       - "${LIVESTREAM_UDP_PORT:-8189}:${LIVESTREAM_UDP_PORT:-8189}/udp"
+      - "${LIVESTREAM_RTMP_PORT:-1935}:${LIVESTREAM_RTMP_PORT:-1935}"
+      - "${LIVESTREAM_SRT_PORT:-8890}:${LIVESTREAM_SRT_PORT:-8890}/udp"
     volumes:
       - ${MEDIAMTX_CONFIG:-./mediamtx/mediamtx.yml}:/mediamtx.yml:ro,Z
       - /etc/localtime:/etc/localtime:ro
