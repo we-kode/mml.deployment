@@ -1,7 +1,8 @@
 services:
   # database
   wekode.mml.db:
-    image: postgres:${POSTRES_VERSION:-latest}
+    # PostgreSQL with the extension pgvector for the semantic search of transcripts.
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg18}
     container_name: wekode.mml.db
     restart: always
     user: ${UID:-1001}:${GID:-1001}
