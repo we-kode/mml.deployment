@@ -140,6 +140,8 @@ services:
     volumes:
       - ${VOL_CERTS}:/etc/ssl/certs:ro,z
       - ${VOL_RECORDS}:/records:Z
+      # optional folder for the backup of records, /dev/null if not configured. No SELinux label, network drives do not support it.
+      - ${BACKUP_PATH:-/dev/null}:/backup:rslave
       - ${MEDIA_APPSETTINGS}:/configs/appsettings.json:ro,Z
       - ${MEDIA_STYLING:-./media/styling.json}:/configs/styling.json:ro,Z
       - ${MEDIA_SECRETS_PATH:-./media/secrets}:/secrets
