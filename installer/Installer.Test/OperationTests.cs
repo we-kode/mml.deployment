@@ -141,7 +141,7 @@ public sealed class OperationTests : IDisposable
   [Fact]
   public async Task InvalidComposeFileIsRefusedBeforeItIsStored()
   {
-    installation.Commands.Answer = command => command.Contains("draft.override.yml") ? new CommandResult(1, string.Empty, "yaml: line 2") : null;
+    installation.Commands.Answer = command => command.EndsWith("config --quiet") ? new CommandResult(1, string.Empty, "yaml: line 2") : null;
     var plan = await installation.Settings.Plan(TestInstallation.Request("settings", ("override", "services: [broken")), await installation.Context(), default);
     Assert.Contains("yaml: line 2", plan.Errors["override"]);
     Assert.False(File.Exists(Path.Combine(installation.Folder, ".installer/draft.override.yml")));
