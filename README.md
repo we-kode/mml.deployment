@@ -18,7 +18,18 @@ In this folder default configuration templates for the message bus service can b
 
 In this folder default configuration templates for the reverse proxy can be found. As reverse proxy [nginx](https://www.nginx.com/) is used.
 
+### installer
+
+The guided installer for new installations, updates, settings and backups, in the browser or the terminal. [Check](installer/README.md) how it is built and what a new release needs.
+
 ## Setup
+
+Run the installer on the server:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/we-kode/mml.deployment/master/installer/mml.sh
+sh mml.sh ui
+```
 
 [Check](https://we-kode.github.io/mml.project/setup/backend) the official documentation on how to setup this project.
 

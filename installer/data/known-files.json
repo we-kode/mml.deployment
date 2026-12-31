@@ -1,0 +1,9 @@
+{
+  "docker-compose.yml": ["c51a17baefb5bda280f53fa45dfcfb1e1a16df00de47819f4b3a431c99504d9a"],
+  "db/initdb.d/identity-db.sh": ["446eb1f30d0730691103d478bc33722cdae43e41448ab05695e7552bafa197a4"],
+  "db/initdb.d/media-db.sh": ["5f69d54203b8973dcd77aff97c5f510158a516d84f1526ab1952cd9d7daddfc8"],
+  "media/styling.json": ["84abdad18310866326e1c53dbd6d843764c9837f8affa4b68318d9dbc6bd681d"],
+  "mediamtx/mediamtx.yml": [],
+  "reverse-proxy/default.conf.template": ["150e03cf784ab4f328e6aa5ef44b1886fbe98d7a44dfb6d112232e1362665583","283cf0a45ebd962e1b5f99886aa7e8a42794cf77b32acac177354615eec47ce3"],
+  "reverse-proxy/15-mml-listen.sh": ["5e914d902676349f796ae3e44d515969fab73ab9323c096ee96aa3cc8f04215e"]
+}

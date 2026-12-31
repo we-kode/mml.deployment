@@ -1,0 +1,56 @@
+name: Installer
+
+on:
+  pull_request:
+    branches: [ "develop" ]
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+
+  installer:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Test
+      working-directory: installer
+      run: dotnet test --project Installer.Test
+    - name: Check the launcher
+      run: shellcheck --severity=warning installer/mml.sh installer/integration-test.sh installer/known-files.sh
+    - name: List the files of all released versions
+      run: sh installer/known-files.sh > known-files.json && mv known-files.json installer/data/known-files.json
+    - name: Build the Docker image
+      run: docker build . --file installer/Dockerfile --tag wekode.mml.installer:test
+    # The images of the services are released before the deployment.
+    - name: Check that the version is described
+      if: github.ref_type == 'tag'
+      run: test -f "installer/data/versions/${{ github.ref_name }}.json"
+    - name: Integration test
+      if: github.ref_type == 'tag'
+      run: MML_INSTALLER_IMAGE=wekode.mml.installer:test sh installer/integration-test.sh
+    - name: Docker login
+      if: github.ref_type == 'tag'
+      env:
+        DOCKER_USER: ${{ secrets.DOCKER_HUB_USER }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_HUB_API_KEY }}
+      run: echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+    - name: Docker push
+      if: github.ref_type == 'tag'
+      env:
+        IMAGE: ${{ secrets.DOCKER_HUB_USER }}/wekode.mml.installer
+      run: |
+        for tag in "$GITHUB_REF_NAME" latest; do
+          docker tag wekode.mml.installer:test "$IMAGE:$tag"
+          docker push "$IMAGE:$tag"
+        done

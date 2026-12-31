@@ -1,0 +1,749 @@
+[
+  {
+    "key": "instance",
+    "group": "general",
+    "label": {
+      "en": "Instance name",
+      "de": "Name der Instanz"
+    },
+    "help": {
+      "en": "Identifies your library for partners and can not be changed later. Letters, digits, dot, underscore and hyphen.",
+      "de": "Kennzeichnet deine Mediathek für Partner und kann später nicht geändert werden. Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich."
+    },
+    "docs": "setup/backend/prepare-server#instance-name",
+    "required": true,
+    "pattern": "^[A-Za-z0-9._\\-]{1,64}$"
+  },
+  {
+    "key": "tls",
+    "group": "address",
+    "label": {
+      "en": "Certificate of your domain",
+      "de": "Zertifikat deiner Domain"
+    },
+    "help": {
+      "en": "The apps only connect with https. That needs a certificate.",
+      "de": "Die Apps verbinden sich nur mit https. Dafür braucht es ein Zertifikat."
+    },
+    "docs": "setup/backend/certificates-and-keys#ssltls",
+    "type": "choice",
+    "default": "acme",
+    "options": [
+      {
+        "value": "acme",
+        "label": {
+          "en": "Set up automatically with Let's Encrypt",
+          "de": "Automatisch mit Let's Encrypt einrichten"
+        },
+        "help": {
+          "en": "You have no certificate yet. MML requests a free one and renews it itself.",
+          "de": "Du hast noch kein Zertifikat. MML holt ein kostenloses und erneuert es selbst."
+        }
+      },
+      {
+        "value": "true",
+        "label": {
+          "en": "Use an existing certificate",
+          "de": "Vorhandenes Zertifikat verwenden"
+        },
+        "help": {
+          "en": "You already have a certificate, e.g. bought or created by certbot on this server.",
+          "de": "Du hast schon ein Zertifikat, z. B. gekauft oder von Certbot auf diesem Server."
+        }
+      },
+      {
+        "value": "false",
+        "label": {
+          "en": "An external proxy has the certificate",
+          "de": "Ein externer Proxy hat das Zertifikat"
+        },
+        "help": {
+          "en": "E.g. Nginx Proxy Manager. You set up the certificate and the forwarding there yourself.",
+          "de": "Z. B. Nginx Proxy Manager. Zertifikat und Weiterleitung richtest du dort selbst ein."
+        }
+      }
+    ]
+  },
+  {
+    "key": "acmeInfo",
+    "group": "address",
+    "type": "info",
+    "label": {
+      "en": "What Let's Encrypt needs",
+      "de": "Das braucht Let's Encrypt"
+    },
+    "help": {
+      "en": "1. The domain points to the public address of your connection.\n2. Your router forwards port 80 from outside to the port for the check on this server.\n3. It also forwards the port of the public address to the port on this server.\nPort 80 has to stay open, because the certificate is renewed about every two months.",
+      "de": "1. Die Domain zeigt auf die öffentliche Adresse deines Anschlusses.\n2. Dein Router leitet Port 80 von außen an den Port für die Prüfung auf diesem Server weiter.\n3. Er leitet auch den Port der öffentlichen Adresse an den Port auf diesem Server weiter.\nPort 80 muss offen bleiben, weil das Zertifikat etwa alle zwei Monate erneuert wird."
+    },
+    "docs": "setup/backend/certificates-and-keys#automatic-certificate",
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "acme"
+      }
+    ]
+  },
+  {
+    "key": "proxyInfo",
+    "group": "address",
+    "type": "info",
+    "label": {
+      "en": "You set up the external proxy yourself",
+      "de": "Den externen Proxy richtest du selbst ein"
+    },
+    "help": {
+      "en": "1. Forward your public address with http to the port on this server.\n2. Turn on websockets.\n3. Allow uploads up to 2 GB.\nThe summary shows the exact address of this server.",
+      "de": "1. Leite deine öffentliche Adresse mit http an den Port auf diesem Server weiter.\n2. Schalte Websockets ein.\n3. Erlaube Uploads bis 2 GB.\nDie genaue Adresse dieses Servers steht in der Zusammenfassung."
+    },
+    "docs": "setup/backend/operations#ssl-termination-at-an-external-proxy",
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "false"
+      }
+    ]
+  },
+  {
+    "key": "address",
+    "group": "address",
+    "label": {
+      "en": "Public address",
+      "de": "Öffentliche Adresse"
+    },
+    "help": {
+      "en": "Domain and port the apps connect to, without https, e.g. mml.example.com:5050. Leave out port 443.",
+      "de": "Domain und Port, mit denen sich die Apps verbinden, ohne https, z. B. mml.example.com:5050. Port 443 weglassen."
+    },
+    "docs": "setup/backend/certificates-and-keys",
+    "required": true,
+    "pattern": "^[A-Za-z0-9.\\-]+(:[0-9]{1,5})?$"
+  },
+  {
+    "key": "port",
+    "group": "address",
+    "label": {
+      "en": "Port on this server",
+      "de": "Port auf diesem Server"
+    },
+    "help": {
+      "en": "Your router or external proxy forwards to this port.",
+      "de": "Dein Router oder externer Proxy leitet auf diesen Port weiter."
+    },
+    "docs": "setup/backend/reverse-proxy",
+    "type": "port",
+    "default": "5050",
+    "required": true
+  },
+  {
+    "key": "acmePort",
+    "group": "address",
+    "label": {
+      "en": "Port for the check of Let's Encrypt",
+      "de": "Port für die Prüfung von Let's Encrypt"
+    },
+    "help": {
+      "en": "Let's Encrypt always asks on port 80. Choose another port only, if your router forwards port 80 to it.",
+      "de": "Let's Encrypt fragt immer auf Port 80 an. Wähle nur dann einen anderen Port, wenn dein Router Port 80 dorthin weiterleitet."
+    },
+    "type": "port",
+    "default": "80",
+    "required": true,
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "acme"
+      }
+    ]
+  },
+  {
+    "key": "acmeEmail",
+    "group": "address",
+    "label": {
+      "en": "Email address",
+      "de": "E-Mail-Adresse"
+    },
+    "help": {
+      "en": "Optional, for the account at Let's Encrypt.",
+      "de": "Optional, für das Konto bei Let's Encrypt."
+    },
+    "pattern": "^[A-Za-z0-9._+\\-]+@[A-Za-z0-9.\\-]+$",
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "acme"
+      }
+    ]
+  },
+  {
+    "key": "acmeTerms",
+    "group": "address",
+    "type": "bool",
+    "default": "false",
+    "required": true,
+    "label": {
+      "en": "I accept the terms of service of Let's Encrypt",
+      "de": "Ich stimme den Nutzungsbedingungen von Let's Encrypt zu"
+    },
+    "help": {
+      "en": "You find them at letsencrypt.org/repository.",
+      "de": "Du findest sie auf letsencrypt.org/repository."
+    },
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "acme"
+      }
+    ]
+  },
+  {
+    "key": "certificate",
+    "group": "address",
+    "label": {
+      "en": "Certificate",
+      "de": "Zertifikat"
+    },
+    "help": {
+      "en": "Upload the certificate or copy its .crt and .key file with the same name into the folder certs of the installation. Certificates of certbot are copied again after every renewal.",
+      "de": "Lade das Zertifikat hoch oder kopiere seine .crt- und .key-Datei mit gleichem Namen in den Ordner certs der Installation. Zertifikate von Certbot werden nach jeder Erneuerung neu übernommen."
+    },
+    "docs": "setup/backend/certificates-and-keys#ssltls",
+    "type": "choice",
+    "required": true,
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "true"
+      }
+    ]
+  },
+  {
+    "key": "trustedProxy",
+    "group": "address",
+    "label": {
+      "en": "Address of the external proxy",
+      "de": "Adresse des externen Proxys"
+    },
+    "help": {
+      "en": "E.g. 192.168.10.5/32. Empty trusts all private networks.",
+      "de": "Z. B. 192.168.10.5/32. Leer vertraut allen privaten Netzen."
+    },
+    "docs": "setup/backend/operations#ssl-termination-at-an-external-proxy",
+    "pattern": "^[0-9a-fA-F.:/ ]+$",
+    "when": [
+      {
+        "value": "{answer:tls}",
+        "is": "false"
+      }
+    ]
+  },
+  {
+    "key": "records",
+    "group": "storage",
+    "label": {
+      "en": "Folder of the records",
+      "de": "Ordner der Aufnahmen"
+    },
+    "help": {
+      "en": "Needs the most storage and can be on another disk.",
+      "de": "Braucht den meisten Speicher und kann auf einer anderen Festplatte liegen."
+    },
+    "docs": "setup/backend/media",
+    "default": "./media/records",
+    "required": true,
+    "pattern": "^(/|\\./)[^:'\\\"]+$"
+  },
+  {
+    "key": "backupPath",
+    "group": "storage",
+    "label": {
+      "en": "Backup folder of the records",
+      "de": "Backup-Ordner der Aufnahmen"
+    },
+    "help": {
+      "en": "Optional, e.g. a mounted NAS. The user 1001 must be able to write.",
+      "de": "Optional, z. B. ein eingebundenes NAS. Der Benutzer 1001 muss schreiben dürfen."
+    },
+    "docs": "setup/backend/media#backup-folder",
+    "pattern": "^/[^:'\\\"]+$"
+  },
+  {
+    "key": "livestreams",
+    "type": "bool",
+    "group": "livestreams",
+    "default": "false",
+    "label": {
+      "en": "Offer livestreams",
+      "de": "Livestreams anbieten"
+    },
+    "help": {
+      "en": "Starts an additional media server. You can also turn it on later in the settings.",
+      "de": "Startet einen zusätzlichen Medienserver. Das geht auch später in den Einstellungen."
+    },
+    "docs": "concepts/livestreams/network"
+  },
+  {
+    "key": "livestreamHosts",
+    "group": "livestreams",
+    "required": true,
+    "pattern": "^[A-Za-z0-9.:,\\-]+$",
+    "label": {
+      "en": "Addresses of this server",
+      "de": "Adressen dieses Servers"
+    },
+    "help": {
+      "en": "The address in the local network and, for listening from outside, the public domain, separated by commas, e.g. 192.168.1.10,mml.example.com",
+      "de": "Die Adresse im lokalen Netz und für das Hören von außen die öffentliche Domain, durch Kommas getrennt, z. B. 192.168.1.10,mml.example.com"
+    },
+    "when": [
+      {
+        "value": "{answer:livestreams}",
+        "is": "true"
+      }
+    ]
+  },
+  {
+    "key": "adminUser",
+    "group": "admin",
+    "label": {
+      "en": "User name of the first admin",
+      "de": "Benutzername des ersten Admins"
+    },
+    "docs": "setup/backend/start-and-first-admin",
+    "required": true,
+    "pattern": "^\\S.*$"
+  },
+  {
+    "key": "adminPassword",
+    "group": "admin",
+    "label": {
+      "en": "Password of the first admin",
+      "de": "Passwort des ersten Admins"
+    },
+    "help": {
+      "en": "At least 12 characters.",
+      "de": "Mindestens 12 Zeichen."
+    },
+    "docs": "setup/backend/start-and-first-admin",
+    "type": "password",
+    "required": true,
+    "pattern": "^.{12,}$"
+  },
+  {
+    "key": "rootUser",
+    "group": "passwords",
+    "section": {
+      "en": "Database: root user",
+      "de": "Datenbank: Root-Benutzer"
+    },
+    "label": {
+      "en": "User name",
+      "de": "Benutzername"
+    },
+    "help": {
+      "en": "Lower case letters, digits and underscore, starting with a letter.",
+      "de": "Kleinbuchstaben, Ziffern und Unterstrich, am Anfang ein Buchstabe."
+    },
+    "default": "postgres",
+    "required": true,
+    "pattern": "^(?!pg_)[a-z][a-z0-9_]{0,62}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "identityDatabase",
+    "group": "passwords",
+    "section": {
+      "en": "Database: Identity",
+      "de": "Datenbank: Identity"
+    },
+    "label": {
+      "en": "Name of the database",
+      "de": "Name der Datenbank"
+    },
+    "help": {
+      "en": "Lower case letters, digits and underscore, starting with a letter.",
+      "de": "Kleinbuchstaben, Ziffern und Unterstrich, am Anfang ein Buchstabe."
+    },
+    "default": "identity",
+    "required": true,
+    "pattern": "^(?!pg_)[a-z][a-z0-9_]{0,62}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "identityUser",
+    "group": "passwords",
+    "section": {
+      "en": "Database: Identity",
+      "de": "Datenbank: Identity"
+    },
+    "label": {
+      "en": "User name",
+      "de": "Benutzername"
+    },
+    "help": {
+      "en": "Lower case letters, digits and underscore, starting with a letter.",
+      "de": "Kleinbuchstaben, Ziffern und Unterstrich, am Anfang ein Buchstabe."
+    },
+    "default": "identity",
+    "required": true,
+    "pattern": "^(?!pg_)[a-z][a-z0-9_]{0,62}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "mediaDatabase",
+    "group": "passwords",
+    "section": {
+      "en": "Database: Media",
+      "de": "Datenbank: Media"
+    },
+    "label": {
+      "en": "Name of the database",
+      "de": "Name der Datenbank"
+    },
+    "help": {
+      "en": "Lower case letters, digits and underscore, starting with a letter.",
+      "de": "Kleinbuchstaben, Ziffern und Unterstrich, am Anfang ein Buchstabe."
+    },
+    "default": "media",
+    "required": true,
+    "pattern": "^(?!pg_)[a-z][a-z0-9_]{0,62}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "mediaUser",
+    "group": "passwords",
+    "section": {
+      "en": "Database: Media",
+      "de": "Datenbank: Media"
+    },
+    "label": {
+      "en": "User name",
+      "de": "Benutzername"
+    },
+    "help": {
+      "en": "Lower case letters, digits and underscore, starting with a letter.",
+      "de": "Kleinbuchstaben, Ziffern und Unterstrich, am Anfang ein Buchstabe."
+    },
+    "default": "media",
+    "required": true,
+    "pattern": "^(?!pg_)[a-z][a-z0-9_]{0,62}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "messageBusUser",
+    "group": "passwords",
+    "section": {
+      "en": "Message bus",
+      "de": "Message Bus"
+    },
+    "label": {
+      "en": "User name",
+      "de": "Benutzername"
+    },
+    "help": {
+      "en": "Letters, digits, dot, underscore and hyphen.",
+      "de": "Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich."
+    },
+    "default": "mml",
+    "required": true,
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}$",
+    "when": [
+      {
+        "value": "{answer:passwordMode}",
+        "is": "own"
+      }
+    ]
+  },
+  {
+    "key": "keyMode",
+    "group": "keys",
+    "type": "choice",
+    "default": "auto",
+    "label": {
+      "en": "Keys and secrets",
+      "de": "Schlüssel und Geheimnisse"
+    },
+    "help": {
+      "en": "Identity creates its certificates for signing and encrypting tokens itself on the first start.",
+      "de": "Identity erzeugt seine Zertifikate zum Signieren und Verschlüsseln der Tokens beim ersten Start selbst."
+    },
+    "docs": "setup/backend/certificates-and-keys#encryption-and-signing",
+    "options": [
+      {
+        "value": "auto",
+        "label": {
+          "en": "Create automatically",
+          "de": "Automatisch erzeugen"
+        },
+        "help": {
+          "en": "Recommended. All secrets are random and stored in files only the services can read.",
+          "de": "Empfohlen. Alle Geheimnisse sind zufällig und liegen in Dateien, die nur die Dienste lesen können."
+        }
+      },
+      {
+        "value": "own",
+        "label": {
+          "en": "Enter my own",
+          "de": "Selbst eintragen"
+        },
+        "help": {
+          "en": "E.g. to keep using app keys of existing apps. Empty fields are created automatically.",
+          "de": "Z. B. um App-Keys bestehender Apps weiterzuverwenden. Leere Felder werden automatisch erzeugt."
+        }
+      }
+    ]
+  },
+  {
+    "key": "signSecret",
+    "group": "keys",
+    "section": {
+      "en": "Token certificates of Identity",
+      "de": "Token-Zertifikate von Identity"
+    },
+    "type": "password",
+    "label": {
+      "en": "Secret of the signing certificate",
+      "de": "Geheimnis des Signatur-Zertifikats"
+    },
+    "help": {
+      "en": "16 to 256 characters without spaces. Empty creates a random one.",
+      "de": "16 bis 256 Zeichen ohne Leerzeichen. Leer erzeugt einen zufälligen Wert."
+    },
+    "pattern": "^[!-~]{16,256}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/certificates-and-keys#encryption-and-signing"
+  },
+  {
+    "key": "encryptSecret",
+    "group": "keys",
+    "section": {
+      "en": "Token certificates of Identity",
+      "de": "Token-Zertifikate von Identity"
+    },
+    "type": "password",
+    "label": {
+      "en": "Secret of the encryption certificate",
+      "de": "Geheimnis des Verschlüsselungs-Zertifikats"
+    },
+    "help": {
+      "en": "16 to 256 characters without spaces. Empty creates a random one.",
+      "de": "16 bis 256 Zeichen ohne Leerzeichen. Leer erzeugt einen zufälligen Wert."
+    },
+    "pattern": "^[!-~]{16,256}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/certificates-and-keys#encryption-and-signing"
+  },
+  {
+    "key": "federationSecret",
+    "group": "keys",
+    "section": {
+      "en": "Keys of Media",
+      "de": "Schlüssel von Media"
+    },
+    "type": "password",
+    "label": {
+      "en": "Secret of the federation keys",
+      "de": "Geheimnis der Föderations-Schlüssel"
+    },
+    "help": {
+      "en": "16 to 256 characters without spaces. Empty creates a random one.",
+      "de": "16 bis 256 Zeichen ohne Leerzeichen. Leer erzeugt einen zufälligen Wert."
+    },
+    "pattern": "^[!-~]{16,256}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/media"
+  },
+  {
+    "key": "livestreamSecret",
+    "group": "keys",
+    "section": {
+      "en": "Keys of Media",
+      "de": "Schlüssel von Media"
+    },
+    "type": "password",
+    "label": {
+      "en": "Secret of the livestream credentials",
+      "de": "Geheimnis der Livestream-Zugangsdaten"
+    },
+    "help": {
+      "en": "16 to 256 characters without spaces. Empty creates a random one.",
+      "de": "16 bis 256 Zeichen ohne Leerzeichen. Leer erzeugt einen zufälligen Wert."
+    },
+    "pattern": "^[!-~]{16,256}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/media#livestreams"
+  },
+  {
+    "key": "adminAppKey",
+    "group": "keys",
+    "section": {
+      "en": "App keys",
+      "de": "App-Keys"
+    },
+    "type": "text",
+    "label": {
+      "en": "App key of the admin app",
+      "de": "App-Key der Verwaltungs-App"
+    },
+    "help": {
+      "en": "A Guid, e.g. of apps you already built. Empty creates a random one.",
+      "de": "Eine Guid, z. B. aus bereits gebauten Apps. Leer erzeugt eine zufällige."
+    },
+    "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/certificates-and-keys#app-keys"
+  },
+  {
+    "key": "appKey",
+    "group": "keys",
+    "section": {
+      "en": "App keys",
+      "de": "App-Keys"
+    },
+    "type": "text",
+    "label": {
+      "en": "App key of the mobile app",
+      "de": "App-Key der mobilen App"
+    },
+    "help": {
+      "en": "A Guid, e.g. of apps you already built. Empty creates a random one.",
+      "de": "Eine Guid, z. B. aus bereits gebauten Apps. Leer erzeugt eine zufällige."
+    },
+    "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/certificates-and-keys#app-keys"
+  },
+  {
+    "key": "clientId",
+    "group": "keys",
+    "section": {
+      "en": "Connection of Media to Identity",
+      "de": "Verbindung von Media zu Identity"
+    },
+    "type": "text",
+    "label": {
+      "en": "Client id",
+      "de": "Client-ID"
+    },
+    "help": {
+      "en": "A Guid. Empty creates a random one.",
+      "de": "Eine Guid. Leer erzeugt eine zufällige."
+    },
+    "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/identity"
+  },
+  {
+    "key": "clientSecret",
+    "group": "keys",
+    "section": {
+      "en": "Connection of Media to Identity",
+      "de": "Verbindung von Media zu Identity"
+    },
+    "type": "password",
+    "label": {
+      "en": "Client secret",
+      "de": "Client-Secret"
+    },
+    "help": {
+      "en": "16 to 256 characters without spaces. Empty creates a random one.",
+      "de": "16 bis 256 Zeichen ohne Leerzeichen. Leer erzeugt einen zufälligen Wert."
+    },
+    "pattern": "^[!-~]{16,256}$",
+    "when": [
+      {
+        "value": "{answer:keyMode}",
+        "is": "own"
+      }
+    ],
+    "docs": "setup/backend/identity"
+  },
+  {
+    "key": "privacy",
+    "group": "pages",
+    "type": "document",
+    "label": {
+      "en": "Privacy policy",
+      "de": "Datenschutzerklärung"
+    },
+    "help": {
+      "en": "Optional. Text or a complete HTML page, shown at /privacy without login. You can also add it later.",
+      "de": "Optional. Text oder eine fertige HTML-Seite, ohne Anmeldung unter /privacy abrufbar. Das geht auch später."
+    },
+    "docs": "setup/backend/reverse-proxy#privacy-policy-and-legal-information"
+  },
+  {
+    "key": "legal",
+    "group": "pages",
+    "type": "document",
+    "label": {
+      "en": "Legal information",
+      "de": "Impressum"
+    },
+    "help": {
+      "en": "Optional. Text or a complete HTML page, shown at /legal without login. You can also add it later.",
+      "de": "Optional. Text oder eine fertige HTML-Seite, ohne Anmeldung unter /legal abrufbar. Das geht auch später."
+    },
+    "docs": "setup/backend/reverse-proxy#privacy-policy-and-legal-information"
+  }
+]

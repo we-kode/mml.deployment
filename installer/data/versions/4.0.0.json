@@ -1,0 +1,5 @@
+{
+  "version": "4.0.0",
+  "docs": "changelogs/4.0.0",
+  "images": { "IDENTITY_VERSION": "4.0.0", "MEDIA_VERSION": "4.0.0" }
+}

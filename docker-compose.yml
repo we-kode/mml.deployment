@@ -19,10 +19,10 @@ services:
       - ${PG_CONFIG_VOL}:/etc/postgresql/mml-postgresql.conf:ro,z
       - ${DB_CONFIG_VOL}:/configs:ro,z
       - /etc/localtime:/etc/localtime:ro
-      - ./initdb.d:/docker-entrypoint-initdb.d:z
+      - ./db/initdb.d:/docker-entrypoint-initdb.d:z
     # Identity and Media wait until the database accepts connections.
     healthcheck:
-      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1"]
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -237,11 +237,16 @@ services:
       - "${CONF_TEMPLATE}/15-mml-listen.sh:/docker-entrypoint.d/15-mml-listen.sh:ro,Z"
       - "${PROXY_LOGS:-./reverse-proxy/logs}:/var/log/nginx/mml:Z"
       - "${CONF_TEMPLATE}/staticfiles:/usr/share/nginx/mml-static:ro,Z"
+      # Keeps the account and the certificates requested for ACME_DOMAIN.
+      - wekode.mml.acme:/var/lib/mml-acme
       - /etc/localtime:/etc/localtime:ro
     environment:
       PROXY_TLS: ${PROXY_TLS:-true}
       TRUSTED_PROXY: ${TRUSTED_PROXY:-}
       CERT_NAME: ${CERT_NAME:-}
+      ACME_DOMAIN: ${ACME_DOMAIN:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      ACME_DIRECTORY: ${ACME_DIRECTORY:-}
       INTERN_SSL_PORT: ${INTERN_SSL_PORT:-5050}
       INTERN_HTTP_PORT: ${INTERN_HTTP_PORT:-5080}
       FILE_UPLOAD_LIMIT: ${FILE_UPLOAD_LIMIT:-2g}
@@ -268,6 +273,8 @@ services:
 volumes:
   wekode.mml.mbus.data:
     name: wekode.mml.mbus.data
+  wekode.mml.acme:
+    name: wekode.mml.acme
 
 networks:
   wekode.mml:

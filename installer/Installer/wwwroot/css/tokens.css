@@ -1,0 +1,217 @@
+/* Design tokens. The only place with raw color values. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --wkd-sys-color-primary: #0e42a0;
+  --wkd-sys-color-on-primary: #ffffff;
+  --wkd-sys-color-primary-container: #d8e2ff;
+  --wkd-sys-color-on-primary-container: #001a41;
+  --wkd-sys-color-secondary: #4a5567;
+  --wkd-sys-color-on-secondary: #ffffff;
+  --wkd-sys-color-secondary-container: #d7e3f7;
+  --wkd-sys-color-on-secondary-container: #101c2b;
+  --wkd-sys-color-tertiary: #335b66;
+  --wkd-sys-color-on-tertiary: #ffffff;
+  --wkd-sys-color-tertiary-container: #bfe9f7;
+  --wkd-sys-color-on-tertiary-container: #001f27;
+  --wkd-sys-color-background: #f8f9fc;
+  --wkd-sys-color-on-background: #191c20;
+  --wkd-sys-color-surface: #f8f9fc;
+  --wkd-sys-color-on-surface: #191c20;
+  --wkd-sys-color-surface-variant: #dfe2eb;
+  --wkd-sys-color-on-surface-variant: #43474e;
+  --wkd-sys-color-surface-container-lowest: #ffffff;
+  --wkd-sys-color-surface-container-low: #f2f3f9;
+  --wkd-sys-color-surface-container: #eceef4;
+  --wkd-sys-color-surface-container-high: #e6e8ee;
+  --wkd-sys-color-surface-container-highest: #e1e2e8;
+  --wkd-sys-color-outline: #686c74;
+  --wkd-sys-color-outline-variant: #c3c6cf;
+  --wkd-sys-color-error: #93000a;
+  --wkd-sys-color-on-error: #ffffff;
+  --wkd-sys-color-error-container: #ffdad6;
+  --wkd-sys-color-on-error-container: #410002;
+  --wkd-sys-color-success: #11522a;
+  --wkd-sys-color-on-success: #ffffff;
+  --wkd-sys-color-success-container: #c4efcb;
+  --wkd-sys-color-on-success-container: #00210c;
+  --wkd-sys-color-warning: #5a4200;
+  --wkd-sys-color-on-warning: #ffffff;
+  --wkd-sys-color-warning-container: #ffdf9e;
+  --wkd-sys-color-on-warning-container: #261a00;
+  --wkd-sys-color-inverse-surface: #2e3036;
+  --wkd-sys-color-inverse-on-surface: #eff0f7;
+  --wkd-sys-color-inverse-primary: #b3c6e8;
+  --wkd-sys-color-scrim: #000000;
+  --wkd-sys-elevation-level1: 0 0.0625rem 0.125rem 0 rgba(0,0,0,0.3), 0 0.0625rem 0.1875rem 0.0625rem rgba(0,0,0,0.15);
+  --wkd-sys-elevation-level2: 0 0.0625rem 0.125rem 0 rgba(0,0,0,0.3), 0 0.125rem 0.375rem 0.125rem rgba(0,0,0,0.15);
+  --wkd-sys-elevation-level3: 0 0.0625rem 0.1875rem 0 rgba(0,0,0,0.3), 0 0.25rem 0.5rem 0.1875rem rgba(0,0,0,0.15);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --wkd-sys-color-primary: #b3c6e8;
+  --wkd-sys-color-on-primary: #002e69;
+  --wkd-sys-color-primary-container: #004494;
+  --wkd-sys-color-on-primary-container: #d8e2ff;
+  --wkd-sys-color-secondary: #bbc7db;
+  --wkd-sys-color-on-secondary: #253140;
+  --wkd-sys-color-secondary-container: #3b4858;
+  --wkd-sys-color-on-secondary-container: #d7e3f7;
+  --wkd-sys-color-tertiary: #a3cddb;
+  --wkd-sys-color-on-tertiary: #033640;
+  --wkd-sys-color-tertiary-container: #214c57;
+  --wkd-sys-color-on-tertiary-container: #bfe9f7;
+  --wkd-sys-color-background: #111318;
+  --wkd-sys-color-on-background: #e1e2e8;
+  --wkd-sys-color-surface: #111318;
+  --wkd-sys-color-on-surface: #e1e2e8;
+  --wkd-sys-color-surface-variant: #43474e;
+  --wkd-sys-color-on-surface-variant: #c3c6cf;
+  --wkd-sys-color-surface-container-lowest: #0c0e13;
+  --wkd-sys-color-surface-container-low: #191c20;
+  --wkd-sys-color-surface-container: #1d2024;
+  --wkd-sys-color-surface-container-high: #282a2f;
+  --wkd-sys-color-surface-container-highest: #33353a;
+  --wkd-sys-color-outline: #8d9199;
+  --wkd-sys-color-outline-variant: #43474e;
+  --wkd-sys-color-error: #ffb4ab;
+  --wkd-sys-color-on-error: #690005;
+  --wkd-sys-color-error-container: #93000a;
+  --wkd-sys-color-on-error-container: #ffdad6;
+  --wkd-sys-color-success: #8fd89c;
+  --wkd-sys-color-on-success: #003919;
+  --wkd-sys-color-success-container: #005226;
+  --wkd-sys-color-on-success-container: #a5f4b3;
+  --wkd-sys-color-warning: #f5bf48;
+  --wkd-sys-color-on-warning: #402d00;
+  --wkd-sys-color-warning-container: #5c4300;
+  --wkd-sys-color-on-warning-container: #ffdf9e;
+  --wkd-sys-color-inverse-surface: #e1e2e8;
+  --wkd-sys-color-inverse-on-surface: #2e3036;
+  --wkd-sys-color-inverse-primary: #0e42a0;
+  --wkd-sys-color-scrim: #000000;
+  --wkd-sys-elevation-level1: none;
+  --wkd-sys-elevation-level2: none;
+  --wkd-sys-elevation-level3: none;
+}
+
+:root {
+  --wkd-space-1: 0.25rem;
+  --wkd-space-2: 0.5rem;
+  --wkd-space-3: 0.75rem;
+  --wkd-space-4: 1rem;
+  --wkd-space-6: 1.5rem;
+  --wkd-space-8: 2rem;
+  --wkd-space-12: 3rem;
+  --wkd-space-16: 4rem;
+  --wkd-sys-shape-corner-none: 0;
+  --wkd-sys-shape-corner-extra-small: 0.25rem;
+  --wkd-sys-shape-corner-small: 0.5rem;
+  --wkd-sys-shape-corner-medium: 0.75rem;
+  --wkd-sys-shape-corner-large: 1rem;
+  --wkd-sys-shape-corner-large-increased: 1.25rem;
+  --wkd-sys-shape-corner-extra-large: 1.75rem;
+  --wkd-sys-shape-corner-extra-large-increased: 2rem;
+  --wkd-sys-shape-corner-extra-extra-large: 3rem;
+  --wkd-sys-shape-corner-full: 999rem;
+  --wkd-sys-state-hover-state-layer-opacity: 0.08;
+  --wkd-sys-state-focus-state-layer-opacity: 0.1;
+  --wkd-sys-state-pressed-state-layer-opacity: 0.1;
+  --wkd-sys-state-dragged-state-layer-opacity: 0.16;
+  --wkd-sys-state-disabled-content-opacity: 0.38;
+  --wkd-sys-state-disabled-container-opacity: 0.12;
+  --wkd-scrim-opacity: 0.32;
+  --wkd-fluid-display-large: clamp(2.25rem, 1.875rem + 1.875vw, 3.5625rem);
+  --wkd-fluid-display-medium: clamp(2rem, 1.7679rem + 1.1607vw, 2.8125rem);
+  --wkd-fluid-display-small: clamp(1.75rem, 1.6071rem + 0.7143vw, 2.25rem);
+  --wkd-fluid-headline-large: clamp(1.625rem, 1.5179rem + 0.5357vw, 2rem);
+  --wkd-fluid-headline-medium: clamp(1.5rem, 1.4286rem + 0.3571vw, 1.75rem);
+  --wkd-fluid-page-margin: clamp(1rem, 0.1429rem + 4.2857vw, 4rem);
+  --wkd-fluid-section-gap: clamp(2rem, 1.4286rem + 2.8571vw, 4rem);
+  --wkd-fluid-gutter: clamp(1rem, 0.8571rem + 0.7143vw, 1.5rem);
+  --wkd-size-icon-small: 1.25rem;
+  --wkd-size-control: 2.5rem;
+  --wkd-size-touch-target: 3rem;
+  --wkd-size-field: 3.5rem;
+  --wkd-size-dropdown: 12.5rem;
+  --wkd-size-dialog: 31.25rem;
+  --wkd-size-pane: 35rem;
+}
+
+.headline-medium {
+  font-size: 1.75rem;
+  line-height: 1.2857;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.headline-small {
+  font-size: 1.5rem;
+  line-height: 1.3333;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.title-large {
+  font-size: 1.375rem;
+  line-height: 1.2727;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.title-medium {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.0094em;
+}
+
+.title-small {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  letter-spacing: 0.0071em;
+}
+
+.body-large {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.0312em;
+}
+
+.body-medium {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 400;
+  letter-spacing: 0.0179em;
+}
+
+.body-small {
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  font-weight: 400;
+  letter-spacing: 0.0333em;
+}
+
+.label-large {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  letter-spacing: 0.0071em;
+}
+
+.label-medium {
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  font-weight: 500;
+  letter-spacing: 0.0417em;
+}
+
+.label-small {
+  font-size: 0.6875rem;
+  line-height: 1.4545;
+  font-weight: 500;
+  letter-spacing: 0.0455em;
+}
