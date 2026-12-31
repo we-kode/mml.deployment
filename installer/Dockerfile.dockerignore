@@ -1,0 +1,17 @@
+**
+!.env
+!docker-compose.yml
+!db/initdb.d
+!db/mml-postgres.default.conf
+!cache/default.redis.conf
+!mbus/default.rabbitmq.conf
+!mbus/enabled_plugins
+!media/styling.json
+!mediamtx/mediamtx.yml
+!reverse-proxy/default.conf.template
+!reverse-proxy/15-mml-listen.sh
+!installer/data
+!installer/licenses
+!installer/Installer
+installer/Installer/bin
+installer/Installer/obj

@@ -1,0 +1,283 @@
+{
+  "version": "4.1.0",
+  "docs": "changelogs/4.1.0",
+  "images": {
+    "IDENTITY_VERSION": "4.1.0",
+    "MEDIA_VERSION": "4.1.0",
+    "REDIS_VERSION": "8.12.2",
+    "MBUS_VERSION": "4.4.2",
+    "NGINX_VERSION": "1.31.11"
+  },
+  "postgresMajor": 18,
+  "together": [
+    "identity",
+    "media"
+  ],
+  "pull": [
+    {
+      "image": "pgvector/pgvector:pg{pgMajor}",
+      "when": [
+        {
+          "value": "{env:POSTGRES_IMAGE}",
+          "is": ""
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "livestreams",
+      "type": "bool",
+      "group": "livestreams",
+      "default": "false",
+      "label": {
+        "en": "Offer livestreams",
+        "de": "Livestreams anbieten"
+      },
+      "help": {
+        "en": "Starts an additional media server. You can also turn it on later in the settings.",
+        "de": "Startet einen zusätzlichen Medienserver. Das geht auch später in den Einstellungen."
+      },
+      "docs": "concepts/livestreams/network",
+      "when": [
+        {
+          "value": "{env:COMPOSE_PROFILES}",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "key": "livestreamHosts",
+      "group": "livestreams",
+      "required": true,
+      "pattern": "^[A-Za-z0-9.:,\\-]+$",
+      "label": {
+        "en": "Addresses of this server",
+        "de": "Adressen dieses Servers"
+      },
+      "help": {
+        "en": "The address in the local network and, for listening from outside, the public domain, separated by commas, e.g. 192.168.1.10,mml.example.com",
+        "de": "Die Adresse im lokalen Netz und für das Hören von außen die öffentliche Domain, durch Kommas getrennt, z. B. 192.168.1.10,mml.example.com"
+      },
+      "when": [
+        {
+          "value": "{answer:livestreams}",
+          "is": "true"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "queue",
+      "type": "check.queue",
+      "key": "mml.media.queue",
+      "title": {
+        "en": "Check that all messages are processed",
+        "de": "Prüfen, dass alle Nachrichten verarbeitet sind"
+      }
+    },
+    {
+      "id": "postgres-image",
+      "type": "env.set",
+      "key": "POSTGRES_IMAGE",
+      "value": "pgvector/pgvector:pg{pgMajor}",
+      "title": {
+        "en": "Use PostgreSQL {pgMajor} with the semantic search",
+        "de": "PostgreSQL {pgMajor} mit semantischer Suche verwenden"
+      },
+      "docs": "setup/backend/database",
+      "when": [
+        {
+          "value": "{env:POSTGRES_IMAGE}",
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "postgres-version",
+      "type": "env.remove",
+      "key": "POSTRES_VERSION",
+      "title": {
+        "en": "Remove the unused variable POSTRES_VERSION",
+        "de": "Nicht mehr verwendete Variable POSTRES_VERSION entfernen"
+      },
+      "when": [
+        {
+          "value": "{env:POSTRES_VERSION}",
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "upload-limit",
+      "type": "env.remove",
+      "key": "FILE_UPLOAD_LIMIT",
+      "title": {
+        "en": "Allow uploads up to 2 GB",
+        "de": "Uploads bis 2 GB erlauben"
+      },
+      "when": [
+        {
+          "value": "{env:FILE_UPLOAD_LIMIT}",
+          "is": "100m"
+        }
+      ]
+    },
+    {
+      "id": "static-files",
+      "type": "dir.create",
+      "path": "{path:CONF_TEMPLATE}/staticfiles",
+      "title": {
+        "en": "Create the folder for the privacy policy and legal information",
+        "de": "Ordner für Datenschutzerklärung und Impressum anlegen"
+      },
+      "docs": "setup/backend/reverse-proxy#privacy-policy-and-legal-information"
+    },
+    {
+      "id": "livestream-key",
+      "type": "dir.create",
+      "path": "{path:LIVESTREAM_KEY_PATH|./media/livestream-key}",
+      "mode": "700",
+      "title": {
+        "en": "Create the folder for the key of the livestream credentials",
+        "de": "Ordner für den Schlüssel der Livestream-Zugangsdaten anlegen"
+      },
+      "docs": "setup/backend/media#livestreams"
+    },
+    {
+      "id": "root-certificates",
+      "type": "certs.trust",
+      "path": "{path:VOL_CERTS}/ca-certificates.crt",
+      "title": {
+        "en": "Copy the trusted root certificates of the server",
+        "de": "Vertrauenswürdige Stammzertifikate des Servers kopieren"
+      },
+      "docs": "setup/backend/certificates-and-keys#trusted-root-certificates"
+    },
+    {
+      "id": "livestream-hosts",
+      "type": "env.set",
+      "key": "LIVESTREAM_HOSTS",
+      "value": "{answer:livestreamHosts}",
+      "title": {
+        "en": "Store the addresses for livestreams",
+        "de": "Adressen für Livestreams speichern"
+      },
+      "when": [
+        {
+          "value": "{answer:livestreams}",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "livestreams",
+      "type": "env.set",
+      "key": "COMPOSE_PROFILES",
+      "value": "livestreams",
+      "title": {
+        "en": "Turn on livestreams",
+        "de": "Livestreams einschalten"
+      },
+      "when": [
+        {
+          "value": "{answer:livestreams}",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "vector",
+      "type": "sql",
+      "service": "media",
+      "value": "CREATE EXTENSION IF NOT EXISTS vector;",
+      "title": {
+        "en": "Enable the semantic search in the database",
+        "de": "Semantische Suche in der Datenbank einschalten"
+      },
+      "when": [
+        {
+          "value": "{pgVector}",
+          "is": "true"
+        }
+      ],
+      "phase": "database"
+    },
+    {
+      "id": "livestream-urls",
+      "type": "sql",
+      "service": "media",
+      "value": "VACUUM FULL livestreams;",
+      "title": {
+        "en": "Remove old addresses of livestreams from the database files",
+        "de": "Alte Adressen von Livestreams aus den Datenbankdateien entfernen"
+      },
+      "phase": "after"
+    },
+    {
+      "id": "admin-app",
+      "type": "manual",
+      "title": {
+        "en": "Update the admin app on all computers and log in again.",
+        "de": "Aktualisiere die Verwaltungs-App auf allen Computern und melde dich neu an."
+      },
+      "docs": "setup/administration-app"
+    },
+    {
+      "id": "roles",
+      "type": "manual",
+      "title": {
+        "en": "All existing admins are superadmins now. Create roles for admins with fewer rights.",
+        "de": "Alle bisherigen Admins sind jetzt Superadmins. Lege Rollen für Admins mit weniger Rechten an."
+      },
+      "docs": "concepts/admins#roles-and-permissions"
+    },
+    {
+      "id": "privacy",
+      "type": "manual",
+      "title": {
+        "en": "Extend your privacy policy with the listening statistics, the online status and the consent.",
+        "de": "Ergänze deine Datenschutzerklärung um Hörstatistik, Online-Status und Einwilligung."
+      },
+      "docs": "concepts/statistics#privacy-policy"
+    },
+    {
+      "id": "livestream-credentials",
+      "type": "manual",
+      "title": {
+        "en": "Enter the credentials of existing livestreams again, if their address contained them.",
+        "de": "Gib die Zugangsdaten bestehender Livestreams neu ein, wenn sie in der Adresse standen."
+      },
+      "docs": "setup/backend/media#livestreams"
+    },
+    {
+      "id": "own-limit",
+      "type": "manual",
+      "title": {
+        "en": "Your own upload limit {env:FILE_UPLOAD_LIMIT} is kept. Uncompressed raw files may need up to 2 GB.",
+        "de": "Dein eigenes Upload-Limit {env:FILE_UPLOAD_LIMIT} bleibt. Unkomprimierte Rohdateien brauchen bis zu 2 GB."
+      },
+      "docs": "setup/backend/reverse-proxy",
+      "when": [
+        {
+          "value": "{env:FILE_UPLOAD_LIMIT}",
+          "not": ""
+        },
+        {
+          "value": "{env:FILE_UPLOAD_LIMIT}",
+          "not": "100m"
+        }
+      ]
+    },
+    {
+      "id": "customized-apps",
+      "type": "manual",
+      "title": {
+        "en": "If you build your own apps, follow the notes for forks in the changelog.",
+        "de": "Wenn du eigene Apps baust, beachte die Hinweise für Forks im Changelog."
+      },
+      "docs": "changelogs/4.1.0#upgrade-from-402"
+    }
+  ]
+}

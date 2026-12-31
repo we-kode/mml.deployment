@@ -1,0 +1,3291 @@
+{
+  "fields": [
+    {
+      "key": "INSTANCE",
+      "group": "general",
+      "label": {
+        "en": "Instance name",
+        "de": "Name der Instanz"
+      },
+      "help": {
+        "en": "Can not be changed, because records and partners depend on it.",
+        "de": "Kann nicht geändert werden, weil Aufnahmen und Partner davon abhängen."
+      },
+      "docs": "setup/backend/prepare-server#instance-name",
+      "locked": true,
+      "targets": [
+        "env:INSTANCE"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "issuer",
+      "group": "general",
+      "section": {
+        "en": "Address",
+        "de": "Adresse"
+      },
+      "label": {
+        "en": "Public address",
+        "de": "Öffentliche Adresse"
+      },
+      "help": {
+        "en": "The address the apps use, with https and a slash at the end. Use the guide to move to another domain.",
+        "de": "Die Adresse, die die Apps verwenden, mit https und Schrägstrich am Ende. Für einen Umzug gibt es eine eigene Anleitung."
+      },
+      "docs": "setup/backend/operations#move-to-another-domain",
+      "required": true,
+      "pattern": "^https://[A-Za-z0-9.\\-]+(:[0-9]{1,5})?/$",
+      "targets": [
+        "identity:OpenId:Issuer",
+        "media:OpenId:Issuer"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "serverName",
+      "group": "general",
+      "section": {
+        "en": "Address",
+        "de": "Adresse"
+      },
+      "label": {
+        "en": "Announced domain",
+        "de": "Angekündigte Domain"
+      },
+      "help": {
+        "en": "Apps move to this domain, e.g. mml.example.com. Empty announces none.",
+        "de": "Apps ziehen auf diese Domain um, z. B. mml.example.com. Leer kündigt keine an."
+      },
+      "docs": "setup/backend/operations#move-to-another-domain",
+      "pattern": "^[A-Za-z0-9.\\-]+(:[0-9]{1,5})?$",
+      "targets": [
+        "identity:Connection:ServerName"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "UID",
+      "group": "general",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "User id of the services",
+        "de": "Benutzer-ID der Dienste"
+      },
+      "help": {
+        "en": "All files of the services belong to this user. Empty is 1001.",
+        "de": "Alle Dateien der Dienste gehören diesem Benutzer. Leer ist 1001."
+      },
+      "docs": "setup/backend/prepare-server",
+      "locked": true,
+      "targets": [
+        "env:UID"
+      ],
+      "services": []
+    },
+    {
+      "key": "GID",
+      "group": "general",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Group id of the services",
+        "de": "Gruppen-ID der Dienste"
+      },
+      "help": {
+        "en": "Empty is 1001.",
+        "de": "Leer ist 1001."
+      },
+      "docs": "setup/backend/prepare-server",
+      "locked": true,
+      "targets": [
+        "env:GID"
+      ],
+      "services": []
+    },
+    {
+      "key": "override",
+      "group": "general",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "Own docker-compose.override.yml",
+        "de": "Eigene docker-compose.override.yml"
+      },
+      "help": {
+        "en": "Usually empty. For changes of the Docker setup, which have no setting here, e.g. a memory limit or an additional folder. Updates never change this file. Empty removes it.",
+        "de": "Normalerweise leer. Für Änderungen am Docker-Aufbau, für die es hier keine Einstellung gibt, z. B. eine Speichergrenze oder ein zusätzlicher Ordner. Updates ändern diese Datei nie. Leer entfernt sie."
+      },
+      "type": "document",
+      "required": false,
+      "targets": [
+        "file:{dir}/docker-compose.override.yml"
+      ],
+      "services": [
+        "db",
+        "cache",
+        "mbus",
+        "identity",
+        "media",
+        "mediamtx",
+        "proxy"
+      ],
+      "advanced": true,
+      "format": "yaml",
+      "example": "services:\n  wekode.mml.media:\n    mem_limit: 4g"
+    },
+    {
+      "key": "PROXY_TLS",
+      "group": "proxy",
+      "section": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "label": {
+        "en": "Encryption (TLS)",
+        "de": "Verschlüsselung (TLS)"
+      },
+      "help": {
+        "en": "Where the certificate of your domain is used.",
+        "de": "Wo das Zertifikat deiner Domain verwendet wird."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "type": "choice",
+      "default": "true",
+      "options": [
+        {
+          "value": "true",
+          "label": {
+            "en": "MML has the certificate",
+            "de": "MML hat das Zertifikat"
+          }
+        },
+        {
+          "value": "false",
+          "label": {
+            "en": "An external proxy has the certificate",
+            "de": "Ein externer Proxy hat das Zertifikat"
+          }
+        },
+        {
+          "value": "both",
+          "label": {
+            "en": "Both, while moving to another domain",
+            "de": "Beides, während eines Umzugs"
+          }
+        }
+      ],
+      "targets": [
+        "env:PROXY_TLS"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "ACME_DOMAIN",
+      "from": "4.1.0",
+      "group": "proxy",
+      "section": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "label": {
+        "en": "Domain with automatic certificate",
+        "de": "Domain mit automatischem Zertifikat"
+      },
+      "help": {
+        "en": "Without port. MML requests the certificate at Let's Encrypt and renews it. Empty uses your own certificate.",
+        "de": "Ohne Port. MML holt das Zertifikat bei Let's Encrypt und erneuert es. Leer verwendet dein eigenes Zertifikat."
+      },
+      "docs": "setup/backend/certificates-and-keys#automatic-certificate",
+      "pattern": "^[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)+$",
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "not": "false"
+        }
+      ],
+      "targets": [
+        "env:ACME_DOMAIN"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "ACME_EMAIL",
+      "from": "4.1.0",
+      "group": "proxy",
+      "section": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "label": {
+        "en": "Email address for Let's Encrypt",
+        "de": "E-Mail-Adresse für Let's Encrypt"
+      },
+      "help": {
+        "en": "Optional.",
+        "de": "Optional."
+      },
+      "pattern": "^[A-Za-z0-9._+\\-]+@[A-Za-z0-9.\\-]+$",
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "not": "false"
+        },
+        {
+          "value": "{answer:ACME_DOMAIN}",
+          "not": ""
+        }
+      ],
+      "targets": [
+        "env:ACME_EMAIL"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "acmePort",
+      "from": "4.1.0",
+      "group": "proxy",
+      "section": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "label": {
+        "en": "Port for the check of Let's Encrypt",
+        "de": "Port für die Prüfung von Let's Encrypt"
+      },
+      "help": {
+        "en": "Usually 80. Your router has to forward port 80 to it.",
+        "de": "Normalerweise 80. Dein Router muss Port 80 dorthin weiterleiten."
+      },
+      "docs": "setup/backend/certificates-and-keys#automatic-certificate",
+      "required": true,
+      "pattern": "^([0-9.]+:)?[0-9]{1,5}$",
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "is": "true"
+        },
+        {
+          "value": "{answer:ACME_DOMAIN}",
+          "not": ""
+        }
+      ],
+      "targets": [
+        "env:HTTP_PORT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "CERT_NAME",
+      "group": "proxy",
+      "section": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "label": {
+        "en": "Certificate",
+        "de": "Zertifikat"
+      },
+      "help": {
+        "en": "Certificates in the folder of the certificates and of certbot on this server.",
+        "de": "Zertifikate im Ordner der Zertifikate und von Certbot auf diesem Server."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "not": "false"
+        },
+        {
+          "value": "{answer:ACME_DOMAIN}",
+          "is": ""
+        }
+      ],
+      "targets": [
+        "env:CERT_NAME"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "type": "choice"
+    },
+    {
+      "key": "SSL_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Port",
+        "de": "Port"
+      },
+      "help": {
+        "en": "The port of this server the apps or the external proxy connect to.",
+        "de": "Der Port dieses Servers, mit dem sich die Apps oder der externe Proxy verbinden."
+      },
+      "docs": "setup/backend/reverse-proxy",
+      "default": "5050",
+      "required": true,
+      "pattern": "^([0-9.]+:)?[0-9]{1,5}$",
+      "targets": [
+        "env:SSL_PORT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "TRUSTED_PROXY",
+      "group": "proxy",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Address of the external proxy",
+        "de": "Adresse des externen Proxys"
+      },
+      "help": {
+        "en": "One or more addresses separated by spaces, e.g. 192.168.10.5/32. Empty trusts all private networks.",
+        "de": "Eine oder mehrere Adressen, durch Leerzeichen getrennt, z. B. 192.168.10.5/32. Leer vertraut allen privaten Netzen."
+      },
+      "docs": "setup/backend/operations#ssl-termination-at-an-external-proxy",
+      "pattern": "^[0-9a-fA-F.:/ ]+$",
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "not": "true"
+        }
+      ],
+      "targets": [
+        "env:TRUSTED_PROXY"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "HTTP_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Port for the external proxy",
+        "de": "Port für den externen Proxy"
+      },
+      "help": {
+        "en": "Bind it to an address only the proxy can reach, e.g. 192.168.10.2:5080.",
+        "de": "Binde ihn an eine Adresse, die nur der Proxy erreicht, z. B. 192.168.10.2:5080."
+      },
+      "docs": "setup/backend/operations#move-to-another-domain",
+      "required": true,
+      "pattern": "^([0-9.]+:)?[0-9]{1,5}$",
+      "when": [
+        {
+          "value": "{answer:PROXY_TLS}",
+          "is": "both"
+        }
+      ],
+      "targets": [
+        "env:HTTP_PORT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "FILE_UPLOAD_LIMIT",
+      "group": "proxy",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Largest upload",
+        "de": "Größter Upload"
+      },
+      "help": {
+        "en": "With unit, e.g. 2g or 500m.",
+        "de": "Mit Einheit, z. B. 2g oder 500m."
+      },
+      "docs": "setup/backend/reverse-proxy",
+      "default": "2g",
+      "required": true,
+      "pattern": "^[0-9]+[kmgKMG]$",
+      "targets": [
+        "env:FILE_UPLOAD_LIMIT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "RPS_LIMIT",
+      "group": "proxy",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Requests per second and address",
+        "de": "Anfragen pro Sekunde und Adresse"
+      },
+      "type": "number",
+      "default": "100",
+      "required": true,
+      "targets": [
+        "env:RPS_LIMIT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "RBURST_LIMIT",
+      "group": "proxy",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Waiting requests per address",
+        "de": "Wartende Anfragen pro Adresse"
+      },
+      "type": "number",
+      "default": "20",
+      "required": true,
+      "targets": [
+        "env:RBURST_LIMIT"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "REQUEST_MODE",
+      "group": "proxy",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Requests are counted by",
+        "de": "Anfragen zählen nach"
+      },
+      "type": "choice",
+      "default": "$binary_remote_addr",
+      "options": [
+        {
+          "value": "$binary_remote_addr",
+          "label": {
+            "en": "Address of the sender",
+            "de": "Adresse des Absenders"
+          }
+        },
+        {
+          "value": "$server_name",
+          "label": {
+            "en": "All together",
+            "de": "Alle zusammen"
+          }
+        }
+      ],
+      "targets": [
+        "env:REQUEST_MODE"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "RIP_CACHE",
+      "group": "proxy",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Memory for counted addresses",
+        "de": "Speicher für gezählte Adressen"
+      },
+      "help": {
+        "en": "10m is enough for about 160,000 addresses.",
+        "de": "10m reicht für etwa 160.000 Adressen."
+      },
+      "default": "10m",
+      "required": true,
+      "pattern": "^[0-9]+[kmKM]$",
+      "targets": [
+        "env:RIP_CACHE"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "INTERN_SSL_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Port inside of the container",
+        "de": "Port im Container"
+      },
+      "type": "port",
+      "default": "5050",
+      "required": true,
+      "targets": [
+        "env:INTERN_SSL_PORT"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "INTERN_HTTP_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Http port inside of the container",
+        "de": "HTTP-Port im Container"
+      },
+      "type": "port",
+      "default": "5080",
+      "required": true,
+      "targets": [
+        "env:INTERN_HTTP_PORT"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "IDENTITY_API_ADDRESS",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Address of Identity",
+        "de": "Adresse von Identity"
+      },
+      "help": {
+        "en": "With http:// if the service runs without its own certificate.",
+        "de": "Mit http://, wenn der Dienst ohne eigenes Zertifikat läuft."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "default": "https://wekode.mml.identity",
+      "required": true,
+      "pattern": "^https?://[A-Za-z0-9.\\-]+$",
+      "targets": [
+        "env:IDENTITY_API_ADDRESS"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "MEDIA_API_ADDRESS",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Address of Media",
+        "de": "Adresse von Media"
+      },
+      "help": {
+        "en": "With http:// if the service runs without its own certificate.",
+        "de": "Mit http://, wenn der Dienst ohne eigenes Zertifikat läuft."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "default": "https://wekode.mml.media",
+      "required": true,
+      "pattern": "^https?://[A-Za-z0-9.\\-]+$",
+      "targets": [
+        "env:MEDIA_API_ADDRESS"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "IDENTITY_API_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Port of Identity",
+        "de": "Port von Identity"
+      },
+      "type": "port",
+      "default": "5051",
+      "required": true,
+      "targets": [
+        "env:IDENTITY_API_PORT"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "MEDIA_API_PORT",
+      "group": "proxy",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Port of Media",
+        "de": "Port von Media"
+      },
+      "type": "port",
+      "default": "5052",
+      "required": true,
+      "targets": [
+        "env:MEDIA_API_PORT"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "NGINX_VERSION",
+      "group": "proxy",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Version of nginx",
+        "de": "Version von nginx"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "locked": true,
+      "targets": [
+        "env:NGINX_VERSION"
+      ],
+      "services": []
+    },
+    {
+      "key": "proxyTemplate",
+      "group": "proxy",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "nginx: default.conf.template",
+        "de": "nginx: default.conf.template"
+      },
+      "help": {
+        "en": "Own changes have to be merged with every update.",
+        "de": "Eigene Änderungen müssen bei jedem Update zusammengeführt werden."
+      },
+      "docs": "setup/backend/reverse-proxy",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:CONF_TEMPLATE}/default.conf.template"
+      ],
+      "services": [
+        "proxy"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "POSTGRES_IMAGE",
+      "group": "database",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Image of PostgreSQL",
+        "de": "Image von PostgreSQL"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "docs": "setup/backend/operations#update-database",
+      "locked": true,
+      "targets": [
+        "env:POSTGRES_IMAGE"
+      ],
+      "services": []
+    },
+    {
+      "key": "postgresConfig",
+      "group": "database",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "PostgreSQL: mml-postgres.conf",
+        "de": "PostgreSQL: mml-postgres.conf"
+      },
+      "help": {
+        "en": "E.g. memory and number of connections.",
+        "de": "Z. B. Speicher und Anzahl der Verbindungen."
+      },
+      "docs": "setup/backend/database#postgres-configuration-file",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:PG_CONFIG_VOL}"
+      ],
+      "services": [
+        "db"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "REDIS_VERSION",
+      "group": "cache",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Version of Redis",
+        "de": "Version von Redis"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "locked": true,
+      "targets": [
+        "env:REDIS_VERSION"
+      ],
+      "services": []
+    },
+    {
+      "key": "redisConfig",
+      "group": "cache",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "Redis: redis.conf",
+        "de": "Redis: redis.conf"
+      },
+      "help": {
+        "en": "The password is hidden and stays unchanged.",
+        "de": "Das Passwort ist verdeckt und bleibt unverändert."
+      },
+      "docs": "setup/backend/cache-and-message-bus",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:CONFIG_PATH}/redis.conf"
+      ],
+      "services": [
+        "cache"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "MBUS_VERSION",
+      "group": "messagebus",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Version of RabbitMQ",
+        "de": "Version von RabbitMQ"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "locked": true,
+      "targets": [
+        "env:MBUS_VERSION"
+      ],
+      "services": []
+    },
+    {
+      "key": "messageLimit",
+      "group": "messagebus",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Files processed at the same time",
+        "de": "Gleichzeitig verarbeitete Dateien"
+      },
+      "help": {
+        "en": "More are faster, but need more processor time.",
+        "de": "Mehr sind schneller, brauchen aber mehr Rechenleistung."
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "10",
+      "required": true,
+      "targets": [
+        "media:MessageBus:ConcurrentMessageLimit"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "busStart",
+      "group": "messagebus",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Seconds to connect at the start",
+        "de": "Sekunden zum Verbinden beim Start"
+      },
+      "type": "number",
+      "default": "10",
+      "required": true,
+      "targets": [
+        "identity:MessageBus:StartTimeoutSeconds",
+        "media:MessageBus:StartTimeoutSeconds"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "busStop",
+      "group": "messagebus",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "label": {
+        "en": "Seconds to finish at the stop",
+        "de": "Sekunden zum Beenden beim Anhalten"
+      },
+      "type": "number",
+      "default": "30",
+      "required": true,
+      "targets": [
+        "identity:MessageBus:StopTimeoutSeconds",
+        "media:MessageBus:StopTimeoutSeconds"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "busHost",
+      "group": "messagebus",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "type": "text",
+      "label": {
+        "en": "Address of the message bus",
+        "de": "Adresse des Message Bus"
+      },
+      "default": "wekode.mml.mbus",
+      "required": true,
+      "pattern": "^[A-Za-z0-9.\\-]+$",
+      "advanced": true,
+      "targets": [
+        "identity:MessageBus:Host",
+        "media:MessageBus:Host"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "busVirtualHost",
+      "group": "messagebus",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "type": "text",
+      "label": {
+        "en": "Virtual host",
+        "de": "Virtual Host"
+      },
+      "default": "/",
+      "required": true,
+      "pattern": "^\\S+$",
+      "advanced": true,
+      "targets": [
+        "identity:MessageBus:VirtualHost",
+        "media:MessageBus:VirtualHost"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "busWait",
+      "group": "messagebus",
+      "section": {
+        "en": "Advanced",
+        "de": "Erweitert"
+      },
+      "type": "bool",
+      "label": {
+        "en": "Wait for the message bus at the start",
+        "de": "Beim Start auf den Message Bus warten"
+      },
+      "default": "true",
+      "advanced": true,
+      "targets": [
+        "identity:MessageBus:WaitUntilStarted",
+        "media:MessageBus:WaitUntilStarted"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "rabbitConfig",
+      "group": "messagebus",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "RabbitMQ: rabbitmq.conf",
+        "de": "RabbitMQ: rabbitmq.conf"
+      },
+      "help": {
+        "en": "The password is hidden and stays unchanged.",
+        "de": "Das Passwort ist verdeckt und bleibt unverändert."
+      },
+      "docs": "setup/backend/cache-and-message-bus",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:CONFIG_FILE}"
+      ],
+      "services": [
+        "mbus"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "rabbitPlugins",
+      "group": "messagebus",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "RabbitMQ: enabled_plugins",
+        "de": "RabbitMQ: enabled_plugins"
+      },
+      "help": {
+        "en": "E.g. [rabbitmq_management].",
+        "de": "Z. B. [rabbitmq_management]."
+      },
+      "docs": "setup/backend/cache-and-message-bus",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:ENABLED_PLUGINS_FILE}"
+      ],
+      "services": [
+        "mbus"
+      ],
+      "advanced": true
+    },
+    {
+      "key": "accessLifetime",
+      "group": "identity",
+      "section": {
+        "en": "Logins",
+        "de": "Anmeldungen"
+      },
+      "label": {
+        "en": "Access token in minutes",
+        "de": "Access Token in Minuten"
+      },
+      "help": {
+        "en": "Apps renew it automatically.",
+        "de": "Apps erneuern es automatisch."
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "60",
+      "required": true,
+      "targets": [
+        "identity:OpenId:AccessTokenLifetimeMinutes"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "refreshLifetime",
+      "group": "identity",
+      "section": {
+        "en": "Logins",
+        "de": "Anmeldungen"
+      },
+      "label": {
+        "en": "Login in minutes",
+        "de": "Anmeldung in Minuten"
+      },
+      "help": {
+        "en": "Devices unused for longer have to log in again. 43200 are 30 days.",
+        "de": "Länger nicht benutzte Geräte müssen sich neu anmelden. 43200 sind 30 Tage."
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "43200",
+      "required": true,
+      "targets": [
+        "identity:OpenId:RefreshTokenLifetimeMinutes"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "refreshLeeway",
+      "group": "identity",
+      "section": {
+        "en": "Logins",
+        "de": "Anmeldungen"
+      },
+      "label": {
+        "en": "Repeated renewal in seconds",
+        "de": "Wiederholte Erneuerung in Sekunden"
+      },
+      "help": {
+        "en": "Tolerance for bad connections.",
+        "de": "Toleranz für schlechte Verbindungen."
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "10",
+      "required": true,
+      "targets": [
+        "identity:OpenId:RefreshTokenReuseLeewaySeconds"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "tokenLifespan",
+      "group": "identity",
+      "section": {
+        "en": "Logins",
+        "de": "Anmeldungen"
+      },
+      "label": {
+        "en": "Other tokens in minutes",
+        "de": "Andere Tokens in Minuten"
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "15",
+      "required": true,
+      "targets": [
+        "identity:OpenId:TokenLifespanMinutes"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "orphanDays",
+      "group": "identity",
+      "section": {
+        "en": "Logins",
+        "de": "Anmeldungen"
+      },
+      "label": {
+        "en": "Remove expired tokens after days",
+        "de": "Abgelaufene Tokens entfernen nach Tagen"
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "1",
+      "required": true,
+      "targets": [
+        "identity:OpenId:CleanOrphanTokenDays"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "registrationInterval",
+      "group": "identity",
+      "section": {
+        "en": "Registration of devices",
+        "de": "Registrierung von Geräten"
+      },
+      "label": {
+        "en": "New registration code after minutes",
+        "de": "Neuer Registrierungscode nach Minuten"
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "1",
+      "required": true,
+      "targets": [
+        "identity:Registration:REGISTRATION_TOKEN_INTERVAL_MIN"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "registrationLength",
+      "group": "identity",
+      "section": {
+        "en": "Registration of devices",
+        "de": "Registrierung von Geräten"
+      },
+      "label": {
+        "en": "Length of the registration code",
+        "de": "Länge des Registrierungscodes"
+      },
+      "docs": "setup/backend/identity",
+      "type": "number",
+      "default": "64",
+      "required": true,
+      "targets": [
+        "identity:Registration:TOKEN_LENGTH"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "adminAppKey",
+      "group": "identity",
+      "section": {
+        "en": "App keys",
+        "de": "App-Keys"
+      },
+      "label": {
+        "en": "App key of the admin app",
+        "de": "App-Key der Verwaltungs-App"
+      },
+      "help": {
+        "en": "Empty keeps the current one. All admin apps need the new one.",
+        "de": "Leer behält den aktuellen. Alle Verwaltungs-Apps brauchen den neuen."
+      },
+      "docs": "setup/backend/certificates-and-keys#app-keys",
+      "type": "password",
+      "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+      "targets": [
+        "identity:ADMIN_APP_KEY",
+        "media:ADMIN_APP_KEY"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "appKey",
+      "group": "identity",
+      "section": {
+        "en": "App keys",
+        "de": "App-Keys"
+      },
+      "label": {
+        "en": "App key of the mobile app",
+        "de": "App-Key der mobilen App"
+      },
+      "help": {
+        "en": "Empty keeps the current one. All apps have to be built again with the new one.",
+        "de": "Leer behält den aktuellen. Alle Apps müssen mit dem neuen neu gebaut werden."
+      },
+      "docs": "setup/backend/certificates-and-keys#app-keys",
+      "type": "password",
+      "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+      "targets": [
+        "identity:APP_KEY",
+        "media:APP_KEY"
+      ],
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "key": "IDENTITY_VERSION",
+      "group": "identity",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Version of Identity",
+        "de": "Version von Identity"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "locked": true,
+      "targets": [
+        "env:IDENTITY_VERSION"
+      ],
+      "services": []
+    },
+    {
+      "key": "identityLogLevel",
+      "group": "identity",
+      "section": {
+        "en": "Logs",
+        "de": "Logs"
+      },
+      "label": {
+        "en": "Log level",
+        "de": "Log-Level"
+      },
+      "help": {
+        "en": "Debug and Trace write many details and need much storage.",
+        "de": "Debug und Trace schreiben viele Details und brauchen viel Speicher."
+      },
+      "type": "choice",
+      "default": "Information",
+      "options": [
+        {
+          "value": "Trace",
+          "label": {
+            "en": "Trace",
+            "de": "Trace"
+          }
+        },
+        {
+          "value": "Debug",
+          "label": {
+            "en": "Debug",
+            "de": "Debug"
+          }
+        },
+        {
+          "value": "Information",
+          "label": {
+            "en": "Information",
+            "de": "Information"
+          }
+        },
+        {
+          "value": "Warning",
+          "label": {
+            "en": "Warning",
+            "de": "Warning"
+          }
+        },
+        {
+          "value": "Error",
+          "label": {
+            "en": "Error",
+            "de": "Error"
+          }
+        }
+      ],
+      "targets": [
+        "identity:Logging:LogLevel:Default"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityFrameworkLevel",
+      "group": "identity",
+      "section": {
+        "en": "Logs",
+        "de": "Logs"
+      },
+      "type": "choice",
+      "label": {
+        "en": "Log level of the web server",
+        "de": "Log-Level des Webservers"
+      },
+      "help": {
+        "en": "Information logs every request.",
+        "de": "Information schreibt jede Anfrage mit."
+      },
+      "default": "Warning",
+      "options": [
+        {
+          "value": "Debug",
+          "label": {
+            "en": "Debug",
+            "de": "Debug"
+          }
+        },
+        {
+          "value": "Information",
+          "label": {
+            "en": "Information",
+            "de": "Information"
+          }
+        },
+        {
+          "value": "Warning",
+          "label": {
+            "en": "Warning",
+            "de": "Warning"
+          }
+        },
+        {
+          "value": "Error",
+          "label": {
+            "en": "Error",
+            "de": "Error"
+          }
+        }
+      ],
+      "advanced": true,
+      "targets": [
+        "identity:Logging:LogLevel:Microsoft.AspNetCore"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityHosts",
+      "group": "identity",
+      "section": {
+        "en": "Web server",
+        "de": "Webserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Accepted host names",
+        "de": "Angenommene Hostnamen"
+      },
+      "help": {
+        "en": "Separated by semicolons. * accepts all, the reverse proxy already filters.",
+        "de": "Durch Semikolons getrennt. * nimmt alle an, der Reverse Proxy filtert bereits."
+      },
+      "default": "*",
+      "required": true,
+      "pattern": "^[A-Za-z0-9.*:;\\[\\]\\-]+$",
+      "advanced": true,
+      "targets": [
+        "identity:AllowedHosts"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityNetworks",
+      "group": "identity",
+      "section": {
+        "en": "Web server",
+        "de": "Webserver"
+      },
+      "type": "list",
+      "label": {
+        "en": "Trusted networks of proxies",
+        "de": "Vertraute Netze von Proxys"
+      },
+      "help": {
+        "en": "E.g. 172.18.0.0/16, separated by commas. Empty trusts all private networks.",
+        "de": "Z. B. 172.18.0.0/16, durch Kommas getrennt. Leer vertraut allen privaten Netzen."
+      },
+      "docs": "setup/backend/identity",
+      "default": "",
+      "pattern": "^[0-9a-fA-F.:/, ]+$",
+      "advanced": true,
+      "targets": [
+        "identity:ForwardedHeaders:KnownNetworks"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityTlsCert",
+      "group": "identity",
+      "section": {
+        "en": "Own certificate",
+        "de": "Eigenes Zertifikat"
+      },
+      "type": "text",
+      "label": {
+        "en": "Certificate file (.pfx)",
+        "de": "Zertifikatsdatei (.pfx)"
+      },
+      "help": {
+        "en": "Path inside of the container, e.g. /etc/ssl/certs/name.pfx. Empty uses http inside of the Docker network. The address of the service at the reverse proxy has to match.",
+        "de": "Pfad im Container, z. B. /etc/ssl/certs/name.pfx. Leer verwendet http im Docker-Netz. Die Adresse des Dienstes beim Reverse Proxy muss dazu passen."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "default": "",
+      "pattern": "^/[^'\\\"]+$",
+      "advanced": true,
+      "targets": [
+        "identity:TLS:Cert"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityTlsPassword",
+      "group": "identity",
+      "section": {
+        "en": "Own certificate",
+        "de": "Eigenes Zertifikat"
+      },
+      "type": "password",
+      "label": {
+        "en": "Password of the certificate file",
+        "de": "Passwort der Zertifikatsdatei"
+      },
+      "help": {
+        "en": "Empty keeps the current one.",
+        "de": "Leer behält das aktuelle."
+      },
+      "advanced": true,
+      "targets": [
+        "identity:TLS:Password"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "identityAppsettings",
+      "group": "identity",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "type": "document",
+      "label": {
+        "en": "All settings of Identity: appsettings.json",
+        "de": "Alle Einstellungen von Identity: appsettings.json"
+      },
+      "help": {
+        "en": "Passwords and keys are hidden. A hidden value stays unchanged, replace it to change it.",
+        "de": "Passwörter und Schlüssel sind verdeckt. Ein verdeckter Wert bleibt unverändert, zum Ändern überschreibst du ihn."
+      },
+      "docs": "setup/backend/identity",
+      "required": true,
+      "format": "json",
+      "advanced": true,
+      "targets": [
+        "file:{path:IDENTITY_APPSETTINGS}"
+      ],
+      "services": [
+        "identity"
+      ]
+    },
+    {
+      "key": "VOL_RECORDS",
+      "group": "records",
+      "section": {
+        "en": "Storage",
+        "de": "Speicher"
+      },
+      "type": "text",
+      "label": {
+        "en": "Folder of the records",
+        "de": "Ordner der Aufnahmen"
+      },
+      "help": {
+        "en": "Needs the most storage and can be on another disk.",
+        "de": "Braucht den meisten Speicher und kann auf einer anderen Festplatte liegen."
+      },
+      "docs": "setup/backend/media",
+      "default": "",
+      "required": true,
+      "pattern": "^(/|\\./)[^:'\\\"]+$",
+      "targets": [
+        "env:VOL_RECORDS"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "recordsMode",
+      "group": "records",
+      "section": {
+        "en": "Storage",
+        "de": "Speicher"
+      },
+      "type": "choice",
+      "default": "copy",
+      "label": {
+        "en": "Existing records",
+        "de": "Vorhandene Aufnahmen"
+      },
+      "help": {
+        "en": "Media is stopped, until all files are in the new folder.",
+        "de": "Media ist angehalten, bis alle Dateien im neuen Ordner sind."
+      },
+      "options": [
+        {
+          "value": "copy",
+          "label": {
+            "en": "Copy to the new folder",
+            "de": "In den neuen Ordner kopieren"
+          },
+          "help": {
+            "en": "The old files are kept, until you remove them. This can take long.",
+            "de": "Die alten Dateien bleiben, bis du sie selbst entfernst. Das kann lange dauern."
+          }
+        },
+        {
+          "value": "done",
+          "label": {
+            "en": "I already copied them",
+            "de": "Ich habe sie schon kopiert"
+          },
+          "help": {
+            "en": "The installer only checks that no file is missing.",
+            "de": "Der Installer prüft nur, ob keine Datei fehlt."
+          }
+        }
+      ],
+      "targets": [],
+      "services": []
+    },
+    {
+      "key": "BACKUP_PATH",
+      "from": "4.1.0",
+      "group": "records",
+      "label": {
+        "en": "Backup folder of the records",
+        "de": "Backup-Ordner der Aufnahmen"
+      },
+      "help": {
+        "en": "Optional. A folder of this server, e.g. a mounted NAS. The user 1001 must be able to write.",
+        "de": "Optional. Ein Ordner dieses Servers, z. B. ein eingebundenes NAS. Der Benutzer 1001 muss schreiben dürfen."
+      },
+      "docs": "setup/backend/media#backup-folder",
+      "pattern": "^/[^:'\\\"]+$",
+      "targets": [
+        "env:BACKUP_PATH"
+      ],
+      "services": [
+        "media"
+      ],
+      "section": {
+        "en": "Storage",
+        "de": "Speicher"
+      }
+    },
+    {
+      "key": "backupTimeout",
+      "from": "4.1.0",
+      "group": "records",
+      "section": {
+        "en": "Storage",
+        "de": "Speicher"
+      },
+      "type": "text",
+      "label": {
+        "en": "Time limit of the backup folder",
+        "de": "Zeitlimit des Backup-Ordners"
+      },
+      "help": {
+        "en": "Hours:minutes:seconds. Longer for slow network drives.",
+        "de": "Stunden:Minuten:Sekunden. Länger für langsame Netzlaufwerke."
+      },
+      "default": "00:00:10",
+      "required": true,
+      "pattern": "^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$",
+      "advanced": true,
+      "targets": [
+        "media:Backup:Timeout"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "maxCoverSize",
+      "group": "records",
+      "label": {
+        "en": "Largest cover in MB",
+        "de": "Größtes Cover in MB"
+      },
+      "docs": "setup/backend/media#records",
+      "type": "number",
+      "default": "8",
+      "required": true,
+      "targets": [
+        "media:Records:MaxCoverSizeMb"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "maxRecordsPerLink",
+      "group": "records",
+      "label": {
+        "en": "Records per download link",
+        "de": "Aufnahmen pro Download-Link"
+      },
+      "docs": "setup/backend/media#share",
+      "type": "number",
+      "default": "200",
+      "required": true,
+      "targets": [
+        "media:Share:MaxRecordsPerLink"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "styling",
+      "group": "records",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "label": {
+        "en": "Share pages: styling.json",
+        "de": "Teilen-Seiten: styling.json"
+      },
+      "help": {
+        "en": "Title and colors of the pages of shared links.",
+        "de": "Titel und Farben der Seiten geteilter Links."
+      },
+      "docs": "setup/backend/media",
+      "type": "document",
+      "required": true,
+      "targets": [
+        "file:{path:MEDIA_STYLING|./media/styling.json}"
+      ],
+      "services": [
+        "media"
+      ],
+      "format": "json"
+    },
+    {
+      "key": "MEDIA_VERSION",
+      "group": "records",
+      "section": {
+        "en": "Service",
+        "de": "Dienst"
+      },
+      "label": {
+        "en": "Version of Media",
+        "de": "Version von Media"
+      },
+      "help": {
+        "en": "Changed by an update.",
+        "de": "Wird über ein Update geändert."
+      },
+      "locked": true,
+      "targets": [
+        "env:MEDIA_VERSION"
+      ],
+      "services": []
+    },
+    {
+      "key": "mediaLogLevel",
+      "group": "records",
+      "section": {
+        "en": "Logs",
+        "de": "Logs"
+      },
+      "label": {
+        "en": "Log level",
+        "de": "Log-Level"
+      },
+      "help": {
+        "en": "Debug and Trace write many details and need much storage.",
+        "de": "Debug und Trace schreiben viele Details und brauchen viel Speicher."
+      },
+      "type": "choice",
+      "default": "Information",
+      "options": [
+        {
+          "value": "Trace",
+          "label": {
+            "en": "Trace",
+            "de": "Trace"
+          }
+        },
+        {
+          "value": "Debug",
+          "label": {
+            "en": "Debug",
+            "de": "Debug"
+          }
+        },
+        {
+          "value": "Information",
+          "label": {
+            "en": "Information",
+            "de": "Information"
+          }
+        },
+        {
+          "value": "Warning",
+          "label": {
+            "en": "Warning",
+            "de": "Warning"
+          }
+        },
+        {
+          "value": "Error",
+          "label": {
+            "en": "Error",
+            "de": "Error"
+          }
+        }
+      ],
+      "targets": [
+        "media:Logging:LogLevel:Default"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaFrameworkLevel",
+      "group": "records",
+      "section": {
+        "en": "Logs",
+        "de": "Logs"
+      },
+      "type": "choice",
+      "label": {
+        "en": "Log level of the web server",
+        "de": "Log-Level des Webservers"
+      },
+      "help": {
+        "en": "Information logs every request.",
+        "de": "Information schreibt jede Anfrage mit."
+      },
+      "default": "Warning",
+      "options": [
+        {
+          "value": "Debug",
+          "label": {
+            "en": "Debug",
+            "de": "Debug"
+          }
+        },
+        {
+          "value": "Information",
+          "label": {
+            "en": "Information",
+            "de": "Information"
+          }
+        },
+        {
+          "value": "Warning",
+          "label": {
+            "en": "Warning",
+            "de": "Warning"
+          }
+        },
+        {
+          "value": "Error",
+          "label": {
+            "en": "Error",
+            "de": "Error"
+          }
+        }
+      ],
+      "advanced": true,
+      "targets": [
+        "media:Logging:LogLevel:Microsoft.AspNetCore"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaHosts",
+      "group": "records",
+      "section": {
+        "en": "Web server",
+        "de": "Webserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Accepted host names",
+        "de": "Angenommene Hostnamen"
+      },
+      "help": {
+        "en": "Separated by semicolons. * accepts all, the reverse proxy already filters.",
+        "de": "Durch Semikolons getrennt. * nimmt alle an, der Reverse Proxy filtert bereits."
+      },
+      "default": "*",
+      "required": true,
+      "pattern": "^[A-Za-z0-9.*:;\\[\\]\\-]+$",
+      "advanced": true,
+      "targets": [
+        "media:AllowedHosts"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaNetworks",
+      "group": "records",
+      "section": {
+        "en": "Web server",
+        "de": "Webserver"
+      },
+      "type": "list",
+      "label": {
+        "en": "Trusted networks of proxies",
+        "de": "Vertraute Netze von Proxys"
+      },
+      "help": {
+        "en": "E.g. 172.18.0.0/16, separated by commas. Empty trusts all private networks.",
+        "de": "Z. B. 172.18.0.0/16, durch Kommas getrennt. Leer vertraut allen privaten Netzen."
+      },
+      "docs": "setup/backend/media",
+      "default": "",
+      "pattern": "^[0-9a-fA-F.:/, ]+$",
+      "advanced": true,
+      "targets": [
+        "media:ForwardedHeaders:KnownNetworks"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaTlsCert",
+      "group": "records",
+      "section": {
+        "en": "Own certificate",
+        "de": "Eigenes Zertifikat"
+      },
+      "type": "text",
+      "label": {
+        "en": "Certificate file (.pfx)",
+        "de": "Zertifikatsdatei (.pfx)"
+      },
+      "help": {
+        "en": "Path inside of the container, e.g. /etc/ssl/certs/name.pfx. Empty uses http inside of the Docker network. The address of the service at the reverse proxy has to match.",
+        "de": "Pfad im Container, z. B. /etc/ssl/certs/name.pfx. Leer verwendet http im Docker-Netz. Die Adresse des Dienstes beim Reverse Proxy muss dazu passen."
+      },
+      "docs": "setup/backend/certificates-and-keys#ssltls",
+      "default": "",
+      "pattern": "^/[^'\\\"]+$",
+      "advanced": true,
+      "targets": [
+        "media:TLS:Cert"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaTlsPassword",
+      "group": "records",
+      "section": {
+        "en": "Own certificate",
+        "de": "Eigenes Zertifikat"
+      },
+      "type": "password",
+      "label": {
+        "en": "Password of the certificate file",
+        "de": "Passwort der Zertifikatsdatei"
+      },
+      "help": {
+        "en": "Empty keeps the current one.",
+        "de": "Leer behält das aktuelle."
+      },
+      "advanced": true,
+      "targets": [
+        "media:TLS:Password"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediaAppsettings",
+      "group": "records",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "type": "document",
+      "label": {
+        "en": "All settings of Media: appsettings.json",
+        "de": "Alle Einstellungen von Media: appsettings.json"
+      },
+      "help": {
+        "en": "Passwords and keys are hidden. A hidden value stays unchanged, replace it to change it.",
+        "de": "Passwörter und Schlüssel sind verdeckt. Ein verdeckter Wert bleibt unverändert, zum Ändern überschreibst du ihn."
+      },
+      "docs": "setup/backend/media",
+      "required": true,
+      "format": "json",
+      "advanced": true,
+      "targets": [
+        "file:{path:MEDIA_APPSETTINGS}"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationUrl",
+      "group": "federation",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Public address for partners",
+        "de": "Öffentliche Adresse für Partner"
+      },
+      "help": {
+        "en": "Only if partners use another address than the apps.",
+        "de": "Nur wenn Partner eine andere Adresse als die Apps verwenden."
+      },
+      "docs": "setup/backend/media",
+      "pattern": "^https://[A-Za-z0-9.\\-]+(:[0-9]{1,5})?/?$",
+      "targets": [
+        "media:Federation:PublicUrl"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationPrivate",
+      "group": "federation",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Allow partners in private networks",
+        "de": "Partner in privaten Netzen erlauben"
+      },
+      "help": {
+        "en": "Only for servers in the same network.",
+        "de": "Nur für Server im selben Netz."
+      },
+      "docs": "setup/backend/media",
+      "type": "bool",
+      "default": "false",
+      "targets": [
+        "media:Federation:AllowPrivateNetworks"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationRotation",
+      "group": "federation",
+      "section": {
+        "en": "Keys",
+        "de": "Schlüssel"
+      },
+      "label": {
+        "en": "New key after days",
+        "de": "Neuer Schlüssel nach Tagen"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "90",
+      "required": true,
+      "targets": [
+        "media:Federation:KeyRotationDays"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationLead",
+      "group": "federation",
+      "section": {
+        "en": "Keys",
+        "de": "Schlüssel"
+      },
+      "label": {
+        "en": "Announce a key days before",
+        "de": "Schlüssel ankündigen, Tage vorher"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "7",
+      "required": true,
+      "targets": [
+        "media:Federation:KeyPublishLeadDays"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationRetire",
+      "group": "federation",
+      "section": {
+        "en": "Keys",
+        "de": "Schlüssel"
+      },
+      "label": {
+        "en": "Accept an old key for days",
+        "de": "Alten Schlüssel annehmen, Tage"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "14",
+      "required": true,
+      "targets": [
+        "media:Federation:KeyRetireDays"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationChunk",
+      "group": "federation",
+      "section": {
+        "en": "Transfer",
+        "de": "Übertragung"
+      },
+      "label": {
+        "en": "Part of a transfer in MB",
+        "de": "Teil einer Übertragung in MB"
+      },
+      "help": {
+        "en": "Must be smaller than the largest upload of every partner.",
+        "de": "Muss kleiner sein als der größte Upload jedes Partners."
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "32",
+      "required": true,
+      "targets": [
+        "media:Federation:ChunkSizeMb"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationMax",
+      "group": "federation",
+      "section": {
+        "en": "Transfer",
+        "de": "Übertragung"
+      },
+      "label": {
+        "en": "Largest record in MB",
+        "de": "Größte Aufnahme in MB"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "2048",
+      "required": true,
+      "targets": [
+        "media:Federation:MaxRecordSizeMb"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationRetention",
+      "group": "federation",
+      "section": {
+        "en": "Transfer",
+        "de": "Übertragung"
+      },
+      "label": {
+        "en": "Keep unfinished transfers for days",
+        "de": "Unfertige Übertragungen behalten, Tage"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "7",
+      "required": true,
+      "targets": [
+        "media:Federation:UploadRetentionDays"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "federationOpen",
+      "group": "federation",
+      "section": {
+        "en": "Transfer",
+        "de": "Übertragung"
+      },
+      "label": {
+        "en": "Transfers at the same time",
+        "de": "Gleichzeitige Übertragungen"
+      },
+      "docs": "setup/backend/media",
+      "type": "number",
+      "default": "10",
+      "required": true,
+      "targets": [
+        "media:Federation:MaxOpenTransfers"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "COMPOSE_PROFILES",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "label": {
+        "en": "Offer livestreams",
+        "de": "Livestreams anbieten"
+      },
+      "help": {
+        "en": "Starts an additional media server. All other settings of livestreams appear, when this is on.",
+        "de": "Startet einen zusätzlichen Medienserver. Alle weiteren Livestream-Einstellungen erscheinen, sobald das eingeschaltet ist."
+      },
+      "docs": "concepts/livestreams/network",
+      "type": "bool",
+      "default": "",
+      "on": "livestreams",
+      "off": "",
+      "targets": [
+        "env:COMPOSE_PROFILES"
+      ],
+      "services": [
+        "media",
+        "mediamtx",
+        "proxy"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_HOSTS",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Addresses of this server",
+        "de": "Adressen dieses Servers"
+      },
+      "help": {
+        "en": "The address in the local network and, for listening from outside, the public domain, separated by commas.",
+        "de": "Die Adresse im lokalen Netz und für das Hören von außen die öffentliche Domain, durch Kommas getrennt."
+      },
+      "docs": "concepts/livestreams/network",
+      "required": true,
+      "pattern": "^[A-Za-z0-9.:,\\-]+$",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_HOSTS"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_UDP_PORT",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "UDP port",
+        "de": "UDP-Port"
+      },
+      "help": {
+        "en": "Open it in the firewall of the server.",
+        "de": "Öffne ihn in der Firewall des Servers."
+      },
+      "docs": "concepts/livestreams/network",
+      "type": "port",
+      "default": "8189",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_UDP_PORT"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_TCP_PORT",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Connection",
+        "de": "Verbindung"
+      },
+      "label": {
+        "en": "Shared TLS port",
+        "de": "Geteilter TLS-Port"
+      },
+      "help": {
+        "en": "Optional. The public port of the proxy, usually 443. Listeners outside then need no further open port.",
+        "de": "Optional. Der öffentliche Port des Proxys, meist 443. Hörer von außen brauchen dann keinen weiteren offenen Port."
+      },
+      "docs": "setup/backend/reverse-proxy#livestreams",
+      "type": "port",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        },
+        {
+          "value": "{answer:PROXY_TLS}",
+          "is": "true"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_TCP_PORT"
+      ],
+      "services": [
+        "mediamtx",
+        "proxy"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_RTMP",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Encoders",
+        "de": "Encoder"
+      },
+      "label": {
+        "en": "Receive RTMP",
+        "de": "RTMP empfangen"
+      },
+      "help": {
+        "en": "Lets encoders like OBS send with RTMP.",
+        "de": "Encoder wie OBS können mit RTMP senden."
+      },
+      "docs": "setup/backend/media#encoders-sending-with-rtmp-or-srt",
+      "type": "bool",
+      "default": "no",
+      "on": "yes",
+      "off": "no",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_RTMP"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_RTMP_PORT",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Encoders",
+        "de": "Encoder"
+      },
+      "label": {
+        "en": "RTMP port",
+        "de": "RTMP-Port"
+      },
+      "type": "port",
+      "default": "1935",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        },
+        {
+          "value": "{answer:LIVESTREAM_RTMP}",
+          "is": "yes"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_RTMP_PORT"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_SRT",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Encoders",
+        "de": "Encoder"
+      },
+      "label": {
+        "en": "Receive SRT",
+        "de": "SRT empfangen"
+      },
+      "help": {
+        "en": "Lets encoders like OBS send with SRT.",
+        "de": "Encoder wie OBS können mit SRT senden."
+      },
+      "docs": "setup/backend/media#encoders-sending-with-rtmp-or-srt",
+      "type": "bool",
+      "default": "no",
+      "on": "yes",
+      "off": "no",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_SRT"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LIVESTREAM_SRT_PORT",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Encoders",
+        "de": "Encoder"
+      },
+      "label": {
+        "en": "SRT port",
+        "de": "SRT-Port"
+      },
+      "type": "port",
+      "default": "8890",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        },
+        {
+          "value": "{answer:LIVESTREAM_SRT}",
+          "is": "yes"
+        }
+      ],
+      "targets": [
+        "env:LIVESTREAM_SRT_PORT"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "MEDIAMTX_MEMORY",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Memory limit",
+        "de": "Speichergrenze"
+      },
+      "help": {
+        "en": "With unit, e.g. 1g.",
+        "de": "Mit Einheit, z. B. 1g."
+      },
+      "default": "1g",
+      "required": true,
+      "pattern": "^[0-9]+[mgMG]$",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "env:MEDIAMTX_MEMORY"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "liveHours",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Longest listening in hours",
+        "de": "Längstes Zuhören in Stunden"
+      },
+      "docs": "setup/backend/media#livestreams",
+      "type": "number",
+      "default": "24",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "media:MediaMtx:MaxSessionHours"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveSessions",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Limits",
+        "de": "Grenzen"
+      },
+      "label": {
+        "en": "Livestreams per device at the same time",
+        "de": "Gleichzeitige Livestreams pro Gerät"
+      },
+      "docs": "setup/backend/media#livestreams",
+      "type": "number",
+      "default": "2",
+      "required": true,
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "media:MediaMtx:MaxSessionsPerClient"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveDenied",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Sources",
+        "de": "Quellen"
+      },
+      "label": {
+        "en": "Denied addresses",
+        "de": "Verbotene Adressen"
+      },
+      "help": {
+        "en": "Separated by commas, * matches everything.",
+        "de": "Durch Kommas getrennt, * steht für alles."
+      },
+      "docs": "setup/backend/media#livestreams",
+      "type": "list",
+      "default": "localhost, *.localhost, wekode.mml.*",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "media:Livestreams:DeniedHosts"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveAllowed",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Sources",
+        "de": "Quellen"
+      },
+      "label": {
+        "en": "Only allowed addresses",
+        "de": "Nur erlaubte Adressen"
+      },
+      "help": {
+        "en": "Separated by commas. Empty allows all, which are not denied.",
+        "de": "Durch Kommas getrennt. Leer erlaubt alle, die nicht verboten sind."
+      },
+      "docs": "setup/backend/media#livestreams",
+      "type": "list",
+      "default": "",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "media:Livestreams:AllowedHosts"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveOwn",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Sources",
+        "de": "Quellen"
+      },
+      "label": {
+        "en": "Deny the networks of the services",
+        "de": "Netze der Dienste verbieten"
+      },
+      "help": {
+        "en": "Protects database and services from manipulated sources.",
+        "de": "Schützt Datenbank und Dienste vor manipulierten Quellen."
+      },
+      "docs": "setup/backend/media#livestreams",
+      "type": "bool",
+      "default": "true",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "targets": [
+        "media:Livestreams:DenyOwnNetworks"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveStatus",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "number",
+      "label": {
+        "en": "Query the state every seconds",
+        "de": "Zustand abfragen alle Sekunden"
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "1",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:StatusIntervalSeconds"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveReconcile",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "number",
+      "label": {
+        "en": "Compare all livestreams every seconds",
+        "de": "Alle Livestreams abgleichen alle Sekunden"
+      },
+      "help": {
+        "en": "Changes in the admin app are applied at once.",
+        "de": "Änderungen in der Verwaltungs-App gelten sofort."
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "30",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:ReconcileIntervalSeconds"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveHost",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Host name for Media",
+        "de": "Hostname für Media"
+      },
+      "help": {
+        "en": "Only this server may ask Media for logins.",
+        "de": "Nur dieser Server darf bei Media Anmeldungen prüfen."
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "wekode.mml.mediamtx",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "pattern": "^[A-Za-z0-9.\\-]+$",
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:Host"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "MEDIAMTX_ADDRESS",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Host name for the reverse proxy",
+        "de": "Hostname für den Reverse Proxy"
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "wekode.mml.mediamtx",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "pattern": "^[A-Za-z0-9.\\-]+$",
+      "advanced": true,
+      "targets": [
+        "env:MEDIAMTX_ADDRESS"
+      ],
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "key": "liveApi",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Address of the control api",
+        "de": "Adresse der Steuerungs-API"
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "http://wekode.mml.mediamtx:9997",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "pattern": "^https?://[A-Za-z0-9.\\-]+(:[0-9]{1,5})?$",
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:ApiUrl"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveRtsp",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "text",
+      "label": {
+        "en": "Address for sending of Media",
+        "de": "Adresse zum Senden von Media"
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "rtsp://wekode.mml.mediamtx:8554",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "pattern": "^rtsp://[A-Za-z0-9.\\-]+(:[0-9]{1,5})?$",
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:RtspUrl"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveHook",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "port",
+      "label": {
+        "en": "Internal port for logins",
+        "de": "Interner Port für Anmeldungen"
+      },
+      "help": {
+        "en": "Has to match mediamtx.yml.",
+        "de": "Muss zu mediamtx.yml passen."
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "5053",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:HookPort"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "liveHls",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Media server",
+        "de": "Medienserver"
+      },
+      "type": "port",
+      "label": {
+        "en": "Internal port for HLS sources",
+        "de": "Interner Port für HLS-Quellen"
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "default": "5054",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "advanced": true,
+      "targets": [
+        "media:MediaMtx:HlsProxyPort"
+      ],
+      "services": [
+        "media"
+      ]
+    },
+    {
+      "key": "mediamtxConfig",
+      "from": "4.1.0",
+      "group": "livestreams",
+      "section": {
+        "en": "Configuration files",
+        "de": "Konfigurationsdateien"
+      },
+      "type": "document",
+      "label": {
+        "en": "Media server: mediamtx.yml",
+        "de": "Medienserver: mediamtx.yml"
+      },
+      "help": {
+        "en": "Own changes have to be merged with every update.",
+        "de": "Eigene Änderungen müssen bei jedem Update zusammengeführt werden."
+      },
+      "docs": "setup/backend/media#media-server-of-the-livestreams",
+      "when": [
+        {
+          "value": "{answer:COMPOSE_PROFILES}",
+          "is": "livestreams"
+        }
+      ],
+      "required": true,
+      "advanced": true,
+      "targets": [
+        "file:{path:MEDIAMTX_CONFIG|./mediamtx/mediamtx.yml}"
+      ],
+      "services": [
+        "mediamtx"
+      ]
+    },
+    {
+      "key": "LOG_MAX_SIZE",
+      "group": "logs",
+      "label": {
+        "en": "Size of a log file",
+        "de": "Größe einer Log-Datei"
+      },
+      "help": {
+        "en": "With unit, e.g. 20m.",
+        "de": "Mit Einheit, z. B. 20m."
+      },
+      "default": "20m",
+      "required": true,
+      "pattern": "^[0-9]+[kmg]$",
+      "targets": [
+        "env:LOG_MAX_SIZE"
+      ],
+      "services": [
+        "db",
+        "cache",
+        "mbus",
+        "identity",
+        "media",
+        "mediamtx",
+        "proxy"
+      ]
+    },
+    {
+      "key": "LOG_MAX_FILE",
+      "group": "logs",
+      "label": {
+        "en": "Number of log files",
+        "de": "Anzahl der Log-Dateien"
+      },
+      "type": "number",
+      "default": "2",
+      "required": true,
+      "targets": [
+        "env:LOG_MAX_FILE"
+      ],
+      "services": [
+        "db",
+        "cache",
+        "mbus",
+        "identity",
+        "media",
+        "mediamtx",
+        "proxy"
+      ]
+    },
+    {
+      "key": "pathInfo",
+      "group": "paths",
+      "type": "info",
+      "label": {
+        "en": "These folders are only shown",
+        "de": "Diese Ordner werden nur angezeigt"
+      },
+      "help": {
+        "en": "Is only shown. To move the data, stop the services, move it and change the variable in the .env file.",
+        "de": "Wird nur angezeigt. Zum Verschieben die Dienste anhalten, die Daten verschieben und die Variable in der .env-Datei ändern."
+      },
+      "docs": "setup/backend/#folder-layout",
+      "targets": [
+        "env:PGDATA_VOL"
+      ],
+      "services": []
+    },
+    {
+      "key": "PGDATA_VOL",
+      "group": "paths",
+      "label": {
+        "en": "Data of the database",
+        "de": "Daten der Datenbank"
+      },
+      "targets": [
+        "env:PGDATA_VOL"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "VOL_CERTS",
+      "group": "paths",
+      "label": {
+        "en": "Certificates",
+        "de": "Zertifikate"
+      },
+      "targets": [
+        "env:VOL_CERTS"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "SECRETS_VOL",
+      "group": "paths",
+      "label": {
+        "en": "Root user of the database",
+        "de": "Root-Benutzer der Datenbank"
+      },
+      "targets": [
+        "env:SECRETS_VOL"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "DB_CONFIG_VOL",
+      "group": "paths",
+      "label": {
+        "en": "Initial users of the databases",
+        "de": "Anfangsbenutzer der Datenbanken"
+      },
+      "targets": [
+        "env:DB_CONFIG_VOL"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "PG_CONFIG_VOL",
+      "group": "paths",
+      "label": {
+        "en": "Configuration of PostgreSQL",
+        "de": "Konfiguration von PostgreSQL"
+      },
+      "targets": [
+        "env:PG_CONFIG_VOL"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "CONFIG_PATH",
+      "group": "paths",
+      "label": {
+        "en": "Configuration of Redis",
+        "de": "Konfiguration von Redis"
+      },
+      "targets": [
+        "env:CONFIG_PATH"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "CONFIG_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Configuration of RabbitMQ",
+        "de": "Konfiguration von RabbitMQ"
+      },
+      "targets": [
+        "env:CONFIG_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "ENABLED_PLUGINS_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Plugins of RabbitMQ",
+        "de": "Plugins von RabbitMQ"
+      },
+      "targets": [
+        "env:ENABLED_PLUGINS_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "IDENTITY_APPSETTINGS",
+      "group": "paths",
+      "label": {
+        "en": "Settings of Identity",
+        "de": "Einstellungen von Identity"
+      },
+      "targets": [
+        "env:IDENTITY_APPSETTINGS"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "IDENTITY_SECRETS_PATH",
+      "group": "paths",
+      "label": {
+        "en": "Certificates for tokens",
+        "de": "Zertifikate für Tokens"
+      },
+      "targets": [
+        "env:IDENTITY_SECRETS_PATH"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "SIGN_SECRET_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Secret of the signing certificate",
+        "de": "Geheimnis des Signatur-Zertifikats"
+      },
+      "targets": [
+        "env:SIGN_SECRET_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "ENCRYPT_SECRET_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Secret of the encryption certificate",
+        "de": "Geheimnis des Verschlüsselungs-Zertifikats"
+      },
+      "targets": [
+        "env:ENCRYPT_SECRET_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "MEDIA_APPSETTINGS",
+      "group": "paths",
+      "label": {
+        "en": "Settings of Media",
+        "de": "Einstellungen von Media"
+      },
+      "targets": [
+        "env:MEDIA_APPSETTINGS"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "MEDIA_SECRETS_PATH",
+      "group": "paths",
+      "label": {
+        "en": "Keys of Media",
+        "de": "Schlüssel von Media"
+      },
+      "targets": [
+        "env:MEDIA_SECRETS_PATH"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "FEDERATION_KEY_SECRET_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Secret of the federation keys",
+        "de": "Geheimnis der Föderations-Schlüssel"
+      },
+      "targets": [
+        "env:FEDERATION_KEY_SECRET_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "LIVESTREAM_KEY_PATH",
+      "group": "paths",
+      "label": {
+        "en": "Key of the livestream credentials",
+        "de": "Schlüssel der Livestream-Zugangsdaten"
+      },
+      "targets": [
+        "env:LIVESTREAM_KEY_PATH"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "LIVESTREAM_KEY_SECRET_FILE",
+      "group": "paths",
+      "label": {
+        "en": "Own secret of the livestream credentials",
+        "de": "Eigenes Geheimnis der Livestream-Zugangsdaten"
+      },
+      "targets": [
+        "env:LIVESTREAM_KEY_SECRET_FILE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "MEDIA_STYLING",
+      "group": "paths",
+      "label": {
+        "en": "Styling of the share pages",
+        "de": "Gestaltung der Teilen-Seiten"
+      },
+      "targets": [
+        "env:MEDIA_STYLING"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "MEDIAMTX_CONFIG",
+      "group": "paths",
+      "label": {
+        "en": "Configuration of the media server",
+        "de": "Konfiguration des Medienservers"
+      },
+      "targets": [
+        "env:MEDIAMTX_CONFIG"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "CONF_TEMPLATE",
+      "group": "paths",
+      "label": {
+        "en": "Configuration of nginx",
+        "de": "Konfiguration von nginx"
+      },
+      "targets": [
+        "env:CONF_TEMPLATE"
+      ],
+      "services": [],
+      "locked": true
+    },
+    {
+      "key": "PROXY_LOGS",
+      "group": "paths",
+      "label": {
+        "en": "Logs of the reverse proxy",
+        "de": "Logs des Reverse Proxy"
+      },
+      "targets": [
+        "env:PROXY_LOGS"
+      ],
+      "services": [],
+      "locked": true
+    }
+  ],
+  "internal": [
+    "POSTGRES_PASSWORD_FILE",
+    "POSTGRES_USER_FILE",
+    "ENCRYPT_SECRET",
+    "SIGN_SECRET",
+    "FEDERATION_KEY_SECRET",
+    "ACME_DIRECTORY"
+  ]
+}
