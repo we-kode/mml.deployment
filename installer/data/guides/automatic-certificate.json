@@ -1,0 +1,149 @@
+{
+  "id": "automatic-certificate",
+  "from": "4.1.0",
+  "title": {
+    "en": "Set up an automatic certificate",
+    "de": "Automatisches Zertifikat einrichten"
+  },
+  "text": {
+    "en": "MML requests the certificate at Let's Encrypt and renews it itself.",
+    "de": "MML holt das Zertifikat bei Let's Encrypt und erneuert es selbst."
+  },
+  "docs": "setup/backend/certificates-and-keys#automatic-certificate",
+  "questions": [
+    {
+      "key": "acmeInfo",
+      "group": "general",
+      "type": "info",
+      "label": {
+        "en": "What Let's Encrypt needs",
+        "de": "Das braucht Let's Encrypt"
+      },
+      "help": {
+        "en": "1. The domain points to the public address of your connection.\n2. Your router forwards port 80 from outside to the port for the check on this server.\n3. It also forwards the port of the public address to the port on this server.\nPort 80 has to stay open, because the certificate is renewed about every two months.",
+        "de": "1. Die Domain zeigt auf die öffentliche Adresse deines Anschlusses.\n2. Dein Router leitet Port 80 von außen an den Port für die Prüfung auf diesem Server weiter.\n3. Er leitet auch den Port der öffentlichen Adresse an den Port auf diesem Server weiter.\nPort 80 muss offen bleiben, weil das Zertifikat etwa alle zwei Monate erneuert wird."
+      },
+      "docs": "setup/backend/certificates-and-keys#automatic-certificate",
+      "when": []
+    },
+    {
+      "key": "domain",
+      "group": "general",
+      "label": {
+        "en": "Domain",
+        "de": "Domain"
+      },
+      "help": {
+        "en": "The domain the apps use, without https and port, e.g. mml.example.com",
+        "de": "Die Domain, die die Apps verwenden, ohne https und Port, z. B. mml.example.com"
+      },
+      "required": true,
+      "pattern": "^[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)+$"
+    },
+    {
+      "key": "acmePort",
+      "group": "general",
+      "label": {
+        "en": "Port for the check of Let's Encrypt",
+        "de": "Port für die Prüfung von Let's Encrypt"
+      },
+      "help": {
+        "en": "Let's Encrypt always asks on port 80. Choose another port only, if your router forwards port 80 to it.",
+        "de": "Let's Encrypt fragt immer auf Port 80 an. Wähle nur dann einen anderen Port, wenn dein Router Port 80 dorthin weiterleitet."
+      },
+      "type": "port",
+      "default": "80",
+      "required": true,
+      "when": []
+    },
+    {
+      "key": "acmeEmail",
+      "group": "general",
+      "label": {
+        "en": "Email address",
+        "de": "E-Mail-Adresse"
+      },
+      "help": {
+        "en": "Optional, for the account at Let's Encrypt.",
+        "de": "Optional, für das Konto bei Let's Encrypt."
+      },
+      "pattern": "^[A-Za-z0-9._+\\-]+@[A-Za-z0-9.\\-]+$",
+      "when": []
+    },
+    {
+      "key": "acmeTerms",
+      "group": "general",
+      "type": "bool",
+      "default": "false",
+      "required": true,
+      "label": {
+        "en": "I accept the terms of service of Let's Encrypt",
+        "de": "Ich stimme den Nutzungsbedingungen von Let's Encrypt zu"
+      },
+      "help": {
+        "en": "You find them at letsencrypt.org/repository.",
+        "de": "Du findest sie auf letsencrypt.org/repository."
+      },
+      "when": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "port",
+      "type": "env.set",
+      "title": {
+        "en": "Open the port for the check",
+        "de": "Port für die Prüfung öffnen"
+      },
+      "key": "HTTP_PORT",
+      "value": "{answer:acmePort}"
+    },
+    {
+      "id": "tls",
+      "type": "env.set",
+      "title": {
+        "en": "Use the certificate in MML",
+        "de": "Zertifikat in MML verwenden"
+      },
+      "key": "PROXY_TLS",
+      "value": "true"
+    },
+    {
+      "id": "email",
+      "type": "env.set",
+      "title": {
+        "en": "Store the email address",
+        "de": "E-Mail-Adresse speichern"
+      },
+      "key": "ACME_EMAIL",
+      "value": "{answer:acmeEmail}",
+      "when": [
+        {
+          "value": "{answer:acmeEmail}",
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "env.set",
+      "title": {
+        "en": "Request the certificate for {answer:domain}",
+        "de": "Zertifikat für {answer:domain} anfordern"
+      },
+      "key": "ACME_DOMAIN",
+      "value": "{answer:domain}"
+    },
+    {
+      "id": "proxy",
+      "type": "restart",
+      "title": {
+        "en": "Restart the reverse proxy",
+        "de": "Reverse Proxy neu starten"
+      },
+      "services": [
+        "proxy"
+      ]
+    }
+  ]
+}

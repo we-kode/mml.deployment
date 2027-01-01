@@ -3,30 +3,29 @@
     "default": "Meine Mediathek",
     "de": "Meine Mediathek",
     "en": "My Media Lib",
-    "ru": "Моя Медиятека"
+    "ru": "Моя Медиятека",
+    "uk": "Моя медіатека"
   },
   "colors": {
     "light": {
-      "surface": "#FDFBFF",
-      "onSurface": "#1A1C1E",
-      "surfaceContainerHighest": "#E0E2EC",
+      "surface": "#F8F9FC",
+      "onSurface": "#191C20",
+      "surfaceContainer": "#ECEEF4",
+      "surfaceContainerHigh": "#E6E8EE",
       "onSurfaceVariant": "#43474E",
-      "primary": "#245FA6",
-      "onPrimary": "#FFFFFF",
-      "primaryContainer": "#D5E3FF",
-      "onPrimaryContainer": "#001B3C",
-      "outline": "#74777F"
+      "primary": "#0E42A0",
+      "secondaryContainer": "#D7E3F7",
+      "onSecondaryContainer": "#101C2B"
     },
     "dark": {
-      "surface": "#1A1C1E",
-      "onSurface": "#E3E2E6",
-      "surfaceContainerHighest": "#43474E",
-      "onSurfaceVariant": "#C4C6CF",
-      "primary": "#A8C8FF",
-      "onPrimary": "#003061",
-      "primaryContainer": "#004689",
-      "onPrimaryContainer": "#D5E3FF",
-      "outline": "#8E9199"
+      "surface": "#111318",
+      "onSurface": "#E1E2E8",
+      "surfaceContainer": "#1D2024",
+      "surfaceContainerHigh": "#282A2F",
+      "onSurfaceVariant": "#C3C6CF",
+      "primary": "#B3C6E8",
+      "secondaryContainer": "#3B4858",
+      "onSecondaryContainer": "#D7E3F7"
     }
   }
 }

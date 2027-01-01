@@ -8,6 +8,7 @@ services:
     volumes:
       - ${ENABLED_PLUGINS_FILE}:/etc/rabbitmq/enabled_plugins:ro,Z
       - ${CONFIG_FILE}:/etc/rabbitmq/rabbitmq.conf:ro,Z
+      - wekode.mml.mbus.data:/var/lib/rabbitmq:Z
       - /etc/localtime:/etc/localtime:ro
     logging:
       driver: "json-file"
@@ -17,6 +18,10 @@ services:
         max-file: ${LOG_MAX_FILE}
     networks:
       - wekode.mml
+
+volumes:
+  wekode.mml.mbus.data:
+    name: wekode.mml.mbus.data
 
 networks:
   wekode.mml:

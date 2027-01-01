@@ -10,9 +10,14 @@ Container orchestration and configuration templates for the complete MML backend
 - `db/` contains PostgreSQL configuration and initialization templates.
 - `cache/` contains Redis configuration.
 - `mbus/` contains RabbitMQ configuration and plugins.
+- `installer/` contains the guided installer (.NET 10, plain web UI). Changes of variables, files or versions need an update of `installer/data`, see `installer/README.md`.
 - `reverse-proxy/` contains Nginx templates and TLS routing configuration.
 
 ## Local validation
+
+```bash
+cd installer && dotnet test --project Installer.Test
+```
 
 ```bash
 docker compose --env-file <env-file> config

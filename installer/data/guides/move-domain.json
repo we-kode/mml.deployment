@@ -1,0 +1,200 @@
+{
+  "id": "move-domain",
+  "title": {
+    "en": "Move to another domain",
+    "de": "Auf eine andere Domain umziehen"
+  },
+  "text": {
+    "en": "Registered devices follow automatically. Both domains work during the move.",
+    "de": "Registrierte Geräte folgen automatisch. Während des Umzugs funktionieren beide Domains."
+  },
+  "docs": "setup/backend/operations#move-to-another-domain",
+  "questions": [
+    {
+      "key": "domain",
+      "group": "general",
+      "label": {
+        "en": "New domain",
+        "de": "Neue Domain"
+      },
+      "help": {
+        "en": "Without https, with the port if it is not 443, e.g. mml.example.com",
+        "de": "Ohne https, mit Port, wenn es nicht 443 ist, z. B. mml.example.com"
+      },
+      "required": true,
+      "pattern": "^[A-Za-z0-9.\\-]+(:[0-9]{1,5})?$"
+    },
+    {
+      "key": "proxy",
+      "group": "general",
+      "label": {
+        "en": "Address of the external proxy",
+        "de": "Adresse des externen Proxys"
+      },
+      "help": {
+        "en": "E.g. 192.168.10.5/32",
+        "de": "Z. B. 192.168.10.5/32"
+      },
+      "required": true,
+      "pattern": "^[0-9a-fA-F.:/ ]+$"
+    },
+    {
+      "key": "httpPort",
+      "group": "general",
+      "label": {
+        "en": "Port for the external proxy",
+        "de": "Port für den externen Proxy"
+      },
+      "help": {
+        "en": "With the address of this server in the local network, e.g. 192.168.10.2:5080. Forward the new domain to it with http and enable websockets.",
+        "de": "Mit der Adresse dieses Servers im lokalen Netz, z. B. 192.168.10.2:5080. Leite die neue Domain mit http dorthin weiter und schalte Websockets ein."
+      },
+      "required": true,
+      "pattern": "^[0-9.]+:[0-9]{1,5}$"
+    }
+  ],
+  "steps": [
+    {
+      "id": "shared-port",
+      "type": "env.remove",
+      "title": {
+        "en": "Stop sharing the TLS port with livestreams, it does not work with two domains",
+        "de": "TLS-Port nicht mehr mit Livestreams teilen, das geht nicht mit zwei Domains"
+      },
+      "key": "LIVESTREAM_TCP_PORT",
+      "docs": "setup/backend/reverse-proxy#livestreams",
+      "when": [
+        {
+          "value": "{env:LIVESTREAM_TCP_PORT}",
+          "not": ""
+        }
+      ]
+    },
+    {
+      "id": "trusted",
+      "type": "env.set",
+      "title": {
+        "en": "Trust the external proxy",
+        "de": "Dem externen Proxy vertrauen"
+      },
+      "key": "TRUSTED_PROXY",
+      "value": "{answer:proxy}"
+    },
+    {
+      "id": "port",
+      "type": "env.set",
+      "title": {
+        "en": "Open the port for the external proxy",
+        "de": "Port für den externen Proxy öffnen"
+      },
+      "key": "HTTP_PORT",
+      "value": "{answer:httpPort}",
+      "when": [
+        {
+          "value": "{env:PROXY_TLS}",
+          "not": "false"
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "type": "env.set",
+      "title": {
+        "en": "Accept the old and the new domain",
+        "de": "Alte und neue Domain annehmen"
+      },
+      "key": "PROXY_TLS",
+      "value": "both",
+      "when": [
+        {
+          "value": "{env:PROXY_TLS}",
+          "not": "false"
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "type": "restart",
+      "title": {
+        "en": "Restart the reverse proxy",
+        "de": "Reverse Proxy neu starten"
+      },
+      "services": [
+        "proxy"
+      ]
+    },
+    {
+      "id": "reachable",
+      "type": "check.url",
+      "title": {
+        "en": "Check that the new domain is reachable",
+        "de": "Prüfen, dass die neue Domain erreichbar ist"
+      },
+      "value": "https://{answer:domain}/.well-known/openid-configuration",
+      "docs": "setup/backend/operations#move-to-another-domain"
+    },
+    {
+      "id": "issuer-identity",
+      "type": "json.set",
+      "title": {
+        "en": "Use the new domain in Identity",
+        "de": "Neue Domain in Identity verwenden"
+      },
+      "service": "identity",
+      "key": "OpenId:Issuer",
+      "value": "https://{answer:domain}/"
+    },
+    {
+      "id": "issuer-media",
+      "type": "json.set",
+      "title": {
+        "en": "Use the new domain in Media",
+        "de": "Neue Domain in Media verwenden"
+      },
+      "service": "media",
+      "key": "OpenId:Issuer",
+      "value": "https://{answer:domain}/"
+    },
+    {
+      "id": "announce",
+      "type": "json.set",
+      "title": {
+        "en": "Announce the new domain to the apps",
+        "de": "Neue Domain den Apps ankündigen"
+      },
+      "service": "identity",
+      "key": "Connection:ServerName",
+      "value": "{answer:domain}"
+    },
+    {
+      "id": "services",
+      "type": "restart",
+      "title": {
+        "en": "Restart Identity and Media",
+        "de": "Identity und Media neu starten"
+      },
+      "services": [
+        "identity",
+        "media"
+      ]
+    },
+    {
+      "id": "login",
+      "type": "manual",
+      "title": {
+        "en": "Log in to the admin app again, at the new domain.",
+        "de": "Melde dich in der Verwaltungs-App mit der neuen Domain neu an."
+      },
+      "docs": "setup/administration-app"
+    },
+    {
+      "id": "old",
+      "type": "manual",
+      "title": {
+        "en": "Give all devices some weeks to start the app, then switch off the old domain.",
+        "de": "Gib allen Geräten einige Wochen Zeit, die App zu starten, und schalte dann die alte Domain ab."
+      },
+      "docs": "setup/backend/operations#move-to-another-domain"
+    }
+  ]
+}

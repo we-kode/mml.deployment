@@ -1,0 +1,9 @@
+[
+  { "source": "docker-compose.yml", "target": "{dir}/docker-compose.yml" },
+  { "source": "db/initdb.d/identity-db.sh", "target": "{dir}/db/initdb.d/identity-db.sh", "mode": "755" },
+  { "source": "db/initdb.d/media-db.sh", "target": "{dir}/db/initdb.d/media-db.sh", "mode": "755" },
+  { "source": "media/styling.json", "target": "{path:MEDIA_STYLING|./media/styling.json}" },
+  { "source": "mediamtx/mediamtx.yml", "target": "{path:MEDIAMTX_CONFIG|./mediamtx/mediamtx.yml}" },
+  { "source": "reverse-proxy/default.conf.template", "target": "{path:CONF_TEMPLATE}/default.conf.template" },
+  { "source": "reverse-proxy/15-mml-listen.sh", "target": "{path:CONF_TEMPLATE}/15-mml-listen.sh", "mode": "755" }
+]
